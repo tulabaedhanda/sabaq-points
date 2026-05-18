@@ -76,11 +76,19 @@
         .app-btn-container { margin-top: 10px; text-align: center; }
         .open-app-btn { display: inline-block; background: #2e7d32; color: white; text-decoration: none; padding: 8px 15px; border-radius: 8px; font-size: 15px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
 
-        .footer-tools { margin-top: 20px; display: flex; gap: 10px; }
-        .btn-tool { padding: 12px; font-size: 17px; cursor: pointer; border: none; border-radius: 10px; color: white; flex: 1; font-weight: bold; }
+        .footer-tools { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-tool { padding: 12px; font-size: 17px; cursor: pointer; border: none; border-radius: 10px; color: white; flex: 1; min-width: 140px; font-weight: bold; }
         
+        /* ایڈمن پینل اسٹائلز */
+        .admin-panel { display: none; margin-top: 20px; padding: 15px; background: #fff; border: 2px dashed var(--primary); border-radius: 15px; }
+        .admin-title { font-size: 20px; color: var(--primary); font-weight: bold; margin-bottom: 10px; text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 5px; }
+        .form-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        .form-input { flex: 1; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+        .btn-add { background: var(--present-clr); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .btn-delete { background: var(--absent-clr); color: white; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
+
         @media print {
-            .tabs, .footer-tools, input[type="date"] { display: none !important; }
+            .tabs, .footer-tools, .admin-panel, input[type="date"] { display: none !important; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
         }
     </style>
@@ -102,7 +110,7 @@
     <div id="dailyAtt" class="tab-content active">
         <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items: center;">
             <input type="date" id="mainDate" style="padding: 5px; font-size: 16px; border-radius: 5px;" onchange="updateAll()">
-            <div style="color:var(--primary); font-weight:bold; font-size: 20px;">طلبہ کی تعداد: 7</div>
+            <div style="color:var(--primary); font-weight:bold; font-size: 20px;">طلبہ کی تعداد: <span id="studentCount">0</span></div>
         </div>
         <table>
             <thead><tr><th width="10%">نمبر</th><th>نام طالب علم</th><th width="30%">حاضری</th></tr></thead>
@@ -132,15 +140,35 @@
         </table>
     </div>
 
+    <div id="adminPanel" class="admin-panel">
+        <div class="admin-title">استاد کنٹرول پینل (داخلہ و اخراج فارم)</div>
+        <div class="form-group">
+            <input type="text" id="newStudentName" class="form-input" placeholder="نئے طالب علم کا نام لکھیں...">
+            <button class="btn-add" onclick="addStudent()">طالب علم داخل کریں</button>
+        </div>
+        
+        <table style="margin-top: 10px; background: #fff2cc;">
+            <thead>
+                <tr>
+                    <th width="15%">نمبر</th>
+                    <th>نام طالب علم</th>
+                    <th width="25%">ریکارڈ خارج کریں</th>
+                </tr>
+            </thead>
+            <tbody id="adminStudentList"></tbody>
+        </table>
+    </div>
+
     <div class="footer-tools">
         <button class="btn-tool" style="background:#333" onclick="window.print()">پرنٹ / پی ڈی ایف نکالیں</button>
         <button class="btn-tool" style="background:var(--primary)" onclick="downloadBackup()">بیک اپ سیو کریں</button>
+        <button class="btn-tool" id="loginBtn" style="background:#004d40" onclick="toggleAdmin()">استاد لاگ ان (ایڈمن)</button>
     </div>
 </div>
 
 <script>
-    // حسن نواز کا نام نکال دیا گیا ہے، اب کل 7 بچے ہیں
-    const names = ["عبداللّٰه سخاوت", "عبدالاحد", "عبدالرافع", "سائرہ سخاوت", "صالقہ فرخ", "صالحہ فرخ", "ایمان وسیم"];
+    // ڈیفالٹ نام (اگر لوکل سٹوریج خالی ہو)
+    const defaultNames = ["عبداللّٰه سخاوت", "عبدالاحد", "عبدالرافع", "سائرہ سخاوت", "صالقہ فرخ", "صالحہ فرخ", "ایمان وسیم"];
     
     // کلاسز کی فہرست
     const classes = ["Nursery", "KG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "1st Year", "2nd Year"];
@@ -164,8 +192,24 @@
     };
 
     const storageKey = 'nasir_tuition_academy_v1';
+    const namesKey = 'nasir_academy_student_names';
+    
+    // سیکیورٹی کریڈنشلز جو آپ نے فراہم کی ہیں
+    const correctUser = "nasirali258";
+    const correctPass = "merayquaidjalali";
+    
+    let isAdminLoggedIn = false;
+    let names = [];
 
     window.onload = function() {
+        const savedNames = localStorage.getItem(namesKey);
+        if(savedNames) {
+            names = JSON.parse(savedNames);
+        } else {
+            names = [...defaultNames];
+            localStorage.setItem(namesKey, JSON.stringify(names));
+        }
+
         if(!document.getElementById('mainDate').value) document.getElementById('mainDate').valueAsDate = new Date();
         updateAll();
         loadVideoTab();
@@ -183,6 +227,7 @@
         const date = document.getElementById('mainDate').value;
         const dObj = new Date(date);
         document.getElementById('displayUrduDate').innerText = dObj.toLocaleDateString('ur-PK', {day:'numeric', month:'long', year:'numeric'});
+        document.getElementById('studentCount').innerText = names.length;
 
         const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
         const dayData = data[date] || {};
@@ -191,9 +236,11 @@
         b1.innerHTML = '';
 
         names.forEach((n, i) => {
-            const s = dayData[i] || { aS: '---', aC: 'status-btn' };
-            b1.innerHTML += `<tr><td>${i+1}</td><td class="student-name">${n}</td><td><div class="${s.aC}" onclick="tglA(this,${i})">${s.aS}</div></td></tr>`;
+            const s = dayData[n] || { aS: '---', aC: 'status-btn' };
+            b1.innerHTML += `<tr><td>${i+1}</td><td class="student-name">${n}</td><td><div class="${s.aC}" onclick="tglA(this,'${n}')">${s.aS}</div></td></tr>`;
         });
+
+        if(isAdminLoggedIn) loadAdminStudentList();
     }
 
     function loadVideoTab() {
@@ -239,20 +286,24 @@
         }
     }
 
-    function tglA(el, i) {
+    function tglA(el, studentName) {
+        if(!isAdminLoggedIn) {
+            alert("حاضری لگانے یا تبدیل کرنے کے لیے نیچے دیے گئے 'استاد لاگ ان' بٹن سے لاگ ان کریں!");
+            return;
+        }
         let s, c;
         if(el.innerText==="---"){s="حاضر"; c="status-btn present";}
         else if(el.innerText==="حاضر"){s="غیر حاضر"; c="status-btn absent";}
         else if(el.innerText==="غیر حاضر"){s="رخصت"; c="status-btn leave";}
         else {s="---"; c="status-btn";}
-        el.innerText=s; el.className=c; save(i,s,c);
+        el.innerText=s; el.className=c; save(studentName,s,c);
     }
 
-    function save(i, v, c) {
+    function save(studentName, v, c) {
         const d = document.getElementById('mainDate').value;
         let data = JSON.parse(localStorage.getItem(storageKey) || '{}');
         if(!data[d]) data[d] = {};
-        data[d][i] = {aS: v, aC: c};
+        data[d][studentName] = {aS: v, aC: c};
         localStorage.setItem(storageKey, JSON.stringify(data));
     }
 
@@ -270,8 +321,8 @@
         names.forEach((n, i) => {
             let p=0, ab=0, lv=0;
             for(let d in data) {
-                if(d.startsWith(mKey) && data[d][i]) {
-                    const r = data[d][i];
+                if(d.startsWith(mKey) && data[d][n]) {
+                    const r = data[d][n];
                     if(r.aS==="حاضر") p++; 
                     else if(r.aS==="غیر حاضر") ab++; 
                     else if(r.aS==="رخصت") lv++;
@@ -281,14 +332,90 @@
         });
     }
 
+    // ایڈمن پینل لاگ ان / لاگ آؤٹ فنکشن (یوزر نیم اور پاسورڈ کے ساتھ)
+    function toggleAdmin() {
+        if(!isAdminLoggedIn) {
+            const user = prompt("استاد کا یوزر نیم درج کریں:");
+            if (user === null) return; // اگر کینسل کر دیا جائے
+            
+            const pass = prompt("استاد کا پاسورڈ درج کریں:");
+            if (pass === null) return;
+
+            if(user === correctUser && pass === correctPass) {
+                isAdminLoggedIn = true;
+                document.getElementById('adminPanel').style.display = 'block';
+                document.getElementById('loginBtn').innerText = 'لاگ آؤٹ کریں (🔒)';
+                document.getElementById('loginBtn').style.background = '#b71c1c';
+                loadAdminStudentList();
+                alert("لاگ ان کامیاب! اب آپ حاضری لگا سکتے ہیں اور فارم سے نئے نام شامل یا خارج کر سکتے ہیں۔");
+            } else {
+                alert("غلط یوزر نیم یا پاسورڈ! دوبارہ کوشش کریں۔");
+            }
+        } else {
+            isAdminLoggedIn = false;
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('loginBtn').innerText = 'استاد لاگ ان (ایڈمن)';
+            document.getElementById('loginBtn').style.background = '#004d40';
+            updateAll();
+        }
+    }
+
+    function addStudent() {
+        const input = document.getElementById('newStudentName');
+        const name = input.value.trim();
+        if(!name) return alert("براہ کرم بچے کا نام لکھیں!");
+        if(names.includes(name)) return alert("یہ نام پہلے سے لسٹ میں موجود ہے!");
+        
+        names.push(name);
+        localStorage.setItem(namesKey, JSON.stringify(names));
+        input.value = '';
+        updateAll();
+    }
+
+    function deleteStudent(studentName) {
+        if(confirm(`کیا آپ واقعی "${studentName}" کا نام اور سارا ریکارڈ خارج کرنا چاہتے ہیں؟`)) {
+            names = names.filter(n => n !== studentName);
+            localStorage.setItem(namesKey, JSON.stringify(names));
+
+            let data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            for(let d in data) {
+                if(data[d][studentName]) {
+                    delete data[d][studentName];
+                }
+            }
+            localStorage.setItem(storageKey, JSON.stringify(data));
+            
+            updateAll();
+        }
+    }
+
+    function loadAdminStudentList() {
+        const body = document.getElementById('adminStudentList');
+        body.innerHTML = '';
+        names.forEach((n, i) => {
+            body.innerHTML += `
+                <tr>
+                    <td>${i+1}</td>
+                    <td style="text-align:right; padding-right:15px; font-weight:bold;">${n}</td>
+                    <td><button class="btn-delete" onclick="deleteStudent('${n}')">خارج کریں ❌</button></td>
+                </tr>`;
+        });
+    }
+
     function downloadBackup() {
         const data = localStorage.getItem(storageKey);
-        if(!data) return alert("بیک اپ کے لیے ڈیٹا موجود نہیں!");
-        const blob = new Blob([data], {type:'text/plain'});
+        const savedNames = localStorage.getItem(namesKey);
+        if(!data && !savedNames) return alert("بیک اپ کے لیے ڈیٹا موجود نہیں!");
+        
+        const backupObject = {
+            attendance: JSON.parse(data || '{}'),
+            students: JSON.parse(savedNames || '[]')
+        };
+        
+        const blob = new Blob([JSON.stringify(backupObject)], {type:'text/plain'});
         const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-        a.download = 'nasir_academy_data_backup.txt'; a.click();
+        a.download = 'nasir_academy_full_backup.txt'; a.click();
     }
 </script>
 </body>
 </html>
-
