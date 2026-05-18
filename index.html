@@ -60,6 +60,12 @@
             display: inline-block; font-size: 16px;
         }
         
+        /* جب لاگ ان نہ ہو تو ماؤس اور ٹچ لاک کرنے کے لیے */
+        .status-btn.locked {
+            cursor: default;
+            pointer-events: none; /* اس سے ٹچ یا کلک بالکل کام نہیں کرے گا */
+        }
+        
         .present { background-color: var(--present-clr) !important; color: white !important; }
         .absent { background-color: var(--absent-clr) !important; color: white !important; }
         .leave { background-color: var(--leave-clr) !important; color: white !important; }
@@ -79,12 +85,19 @@
         .footer-tools { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
         .btn-tool { padding: 12px; font-size: 17px; cursor: pointer; border: none; border-radius: 10px; color: white; flex: 1; min-width: 140px; font-weight: bold; }
         
-        /* ایڈمن پینل اسٹائلز */
+        /* خوبصورت لاگ ان فارم اور ایڈمن پینل اسٹائلز */
         .admin-panel { display: none; margin-top: 20px; padding: 15px; background: #fff; border: 2px dashed var(--primary); border-radius: 15px; }
-        .admin-title { font-size: 20px; color: var(--primary); font-weight: bold; margin-bottom: 10px; text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 5px; }
+        .admin-title { font-size: 20px; color: var(--primary); font-weight: bold; margin-bottom: 15px; text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 5px; }
+        
+        .login-box { max-width: 320px; margin: 0 auto 15px auto; padding: 15px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 10px; text-align: center; }
+        .login-box h3 { margin: 0 0 10px 0; color: var(--primary); }
+
         .form-group { display: flex; gap: 10px; margin-bottom: 15px; }
-        .form-input { flex: 1; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+        .vertical-form { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .form-input { width: 100%; max-width: 250px; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; text-align: center; }
+        
         .btn-add { background: var(--present-clr); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .btn-login-submit { background: #004d40; color: white; border: none; padding: 10px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; max-width: 250px; }
         .btn-delete { background: var(--absent-clr); color: white; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
 
         @media print {
@@ -141,60 +154,60 @@
     </div>
 
     <div id="adminPanel" class="admin-panel">
-        <div class="admin-title">استاد کنٹرول پینل (داخلہ و اخراج فارم)</div>
-        <div class="form-group">
-            <input type="text" id="newStudentName" class="form-input" placeholder="نئے طالب علم کا نام لکھیں...">
-            <button class="btn-add" onclick="addStudent()">طالب علم داخل کریں</button>
+        <div id="loginFormBox" class="login-box">
+            <h3>🔒 استاد لاگ ان</h3>
+            <div class="vertical-form">
+                <input type="text" id="inputUser" class="form-input" placeholder="یوزر نیم لکھیں">
+                <input type="password" id="inputPass" class="form-input" placeholder="پاسورڈ لکھیں">
+                <button class="btn-login-submit" onclick="checkCredentials()">لاگ ان کریں</button>
+            </div>
         </div>
-        
-        <table style="margin-top: 10px; background: #fff2cc;">
-            <thead>
-                <tr>
-                    <th width="15%">نمبر</th>
-                    <th>نام طالب علم</th>
-                    <th width="25%">ریکارڈ خارج کریں</th>
-                </tr>
-            </thead>
-            <tbody id="adminStudentList"></tbody>
-        </table>
+
+        <div id="adminControlBox" style="display: none;">
+            <div class="admin-title">استاد کنٹرول پینل (داخلہ و اخراج فارم)</div>
+            <div class="form-group">
+                <input type="text" id="newStudentName" class="form-input" style="max-width:100%; text-align:right;" placeholder="نئے طالب علم کا نام لکھیں...">
+                <button class="btn-add" onclick="addStudent()">شامل کریں</button>
+            </div>
+            
+            <table style="margin-top: 10px; background: #fff2cc;">
+                <thead>
+                    <tr>
+                        <th width="15%">نمبر</th>
+                        <th>نام طالب علم</th>
+                        <th width="25%">ریکارڈ خارج کریں</th>
+                    </tr>
+                </thead>
+                <tbody id="adminStudentList"></tbody>
+            </table>
+        </div>
     </div>
 
     <div class="footer-tools">
         <button class="btn-tool" style="background:#333" onclick="window.print()">پرنٹ / پی ڈی ایف نکالیں</button>
         <button class="btn-tool" style="background:var(--primary)" onclick="downloadBackup()">بیک اپ سیو کریں</button>
-        <button class="btn-tool" id="loginBtn" style="background:#004d40" onclick="toggleAdmin()">استاد لاگ ان (ایڈمن)</button>
+        <button class="btn-tool" id="loginBtn" style="background:#004d40" onclick="toggleAdminPanelVisual()">استاد لاگ ان (ایڈمن)</button>
     </div>
 </div>
 
 <script>
-    // ڈیفالٹ نام (اگر لوکل سٹوریج خالی ہو)
     const defaultNames = ["عبداللّٰه سخاوت", "عبدالاحد", "عبدالرافع", "سائرہ سخاوت", "صالقہ فرخ", "صالحہ فرخ", "ایمان وسیم"];
-    
-    // کلاسز کی فہرست
     const classes = ["Nursery", "KG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "1st Year", "2nd Year"];
     
-    // یوٹیوب پلے لسٹس کے لنکس
     const videoLinks = {
-        "0": "PL3-aVTBoE-13a-F7F8gvljXXUhmPBQt4b", // Nursery
-        "1": "PL3-aVTBoE-11XkH4Oucx1bCuagVK5xIWW", // KG
-        "2": "PL3-aVTBoE-13Zv_8MITo5VHBX0gP7XrzH", // One
-        "3": "PL3-aVTBoE-10-6uL9MnAK8-l7daRxHPoo", // Two
-        "4": "PL3-aVTBoE-12fsu6IUMzyTfjS7vuzu4RM", // Three
-        "5": "PL3-aVTBoE-11GR-auZXLVyLdfZlGOvRs6", // 4th
-        "6": "PL3-aVTBoE-13o9mqOrjb-A8_KuZJsHNTE", // 5th
-        "7": "PL3-aVTBoE-10Ctf8DL9M7oSrh7IiLdJ8v", // 6th
-        "8": "PL3-aVTBoE-12Mymu2BcprIRl0XpN8DuXC", // 7th
-        "9": "PL3-aVTBoE-122Biy_jD6nKZz8r6ni8dHu", // 8th
-        "10": "PL3-aVTBoE-133k6m74VcwHLDHXoGNjHR1", // 9th
-        "11": "PL3-aVTBoE-13Wql3vNwSzzREfSgoPtge6", // 10th
-        "12": "PL3-aVTBoE-11xNaXRrLn395zd0hfUZDmB", // 1st Year
-        "13": "PL3-aVTBoE-1158pI59jJX8gnBz1lX9TZB"  // 2nd Year
+        "0": "PL3-aVTBoE-13a-F7F8gvljXXUhmPBQt4b", "1": "PL3-aVTBoE-11XkH4Oucx1bCuagVK5xIWW", 
+        "2": "PL3-aVTBoE-13Zv_8MITo5VHBX0gP7XrzH", "3": "PL3-aVTBoE-10-6uL9MnAK8-l7daRxHPoo", 
+        "4": "PL3-aVTBoE-12fsu6IUMzyTfjS7vuzu4RM", "5": "PL3-aVTBoE-11GR-auZXLVyLdfZlGOvRs6", 
+        "6": "PL3-aVTBoE-13o9mqOrjb-A8_KuZJsHNTE", "7": "PL3-aVTBoE-10Ctf8DL9M7oSrh7IiLdJ8v", 
+        "8": "PL3-aVTBoE-12Mymu2BcprIRl0XpN8DuXC", "9": "PL3-aVTBoE-122Biy_jD6nKZz8r6ni8dHu", 
+        "10": "PL3-aVTBoE-133k6m74VcwHLDHXoGNjHR1", "11": "PL3-aVTBoE-13Wql3vNwSzzREfSgoPtge6", 
+        "12": "PL3-aVTBoE-11xNaXRrLn395zd0hfUZDmB", "13": "PL3-aVTBoE-1158pI59jJX8gnBz1lX9TZB"
     };
 
     const storageKey = 'nasir_tuition_academy_v1';
     const namesKey = 'nasir_academy_student_names';
     
-    // سیکیورٹی کریڈنشلز جو آپ نے فراہم کی ہیں
+    // سیکیورٹی کریڈنشلز
     const correctUser = "nasirali258";
     const correctPass = "merayquaidjalali";
     
@@ -237,7 +250,9 @@
 
         names.forEach((n, i) => {
             const s = dayData[n] || { aS: '---', aC: 'status-btn' };
-            b1.innerHTML += `<tr><td>${i+1}</td><td class="student-name">${n}</td><td><div class="${s.aC}" onclick="tglA(this,'${n}')">${s.aS}</div></td></tr>`;
+            // اگر لاگ ان نہ ہو تو 'locked' کلاس شامل ہو جائے گی جس سے کلک یا ٹچ بالکل بے اثر ہو جائے گا
+            const lockClass = isAdminLoggedIn ? '' : ' locked';
+            b1.innerHTML += `<tr><td>${i+1}</td><td class="student-name">${n}</td><td><div class="${s.aC}${lockClass}" onclick="tglA(this,'${n}')">${s.aS}</div></td></tr>`;
         });
 
         if(isAdminLoggedIn) loadAdminStudentList();
@@ -287,10 +302,7 @@
     }
 
     function tglA(el, studentName) {
-        if(!isAdminLoggedIn) {
-            alert("حاضری لگانے یا تبدیل کرنے کے لیے نیچے دیے گئے 'استاد لاگ ان' بٹن سے لاگ ان کریں!");
-            return;
-        }
+        if(!isAdminLoggedIn) return; // محفوظ لاک: لاگ ان کے بغیر یہ فنکشن آگے چلے گا ہی نہیں
         let s, c;
         if(el.innerText==="---"){s="حاضر"; c="status-btn present";}
         else if(el.innerText==="حاضر"){s="غیر حاضر"; c="status-btn absent";}
@@ -332,31 +344,47 @@
         });
     }
 
-    // ایڈمن پینل لاگ ان / لاگ آؤٹ فنکشن (یوزر نیم اور پاسورڈ کے ساتھ)
-    function toggleAdmin() {
-        if(!isAdminLoggedIn) {
-            const user = prompt("استاد کا یوزر نیم درج کریں:");
-            if (user === null) return; // اگر کینسل کر دیا جائے
-            
-            const pass = prompt("استاد کا پاسورڈ درج کریں:");
-            if (pass === null) return;
-
-            if(user === correctUser && pass === correctPass) {
-                isAdminLoggedIn = true;
-                document.getElementById('adminPanel').style.display = 'block';
-                document.getElementById('loginBtn').innerText = 'لاگ آؤٹ کریں (🔒)';
-                document.getElementById('loginBtn').style.background = '#b71c1c';
-                loadAdminStudentList();
-                alert("لاگ ان کامیاب! اب آپ حاضری لگا سکتے ہیں اور فارم سے نئے نام شامل یا خارج کر سکتے ہیں۔");
-            } else {
-                alert("غلط یوزر نیم یا پاسورڈ! دوبارہ کوشش کریں۔");
-            }
-        } else {
+    // نیچے والا مین بٹن دبانے پر لاگ ان فارم سیکشن کو دکھانا یا چھپانا
+    function toggleAdminPanelVisual() {
+        const panel = document.getElementById('adminPanel');
+        if(isAdminLoggedIn) {
+            // اگر لاگ ان ہو تو براہِ راست لاگ آؤٹ کر دے
             isAdminLoggedIn = false;
-            document.getElementById('adminPanel').style.display = 'none';
+            panel.style.display = 'none';
+            document.getElementById('adminControlBox').style.display = 'none';
+            document.getElementById('loginFormBox').style.display = 'block';
             document.getElementById('loginBtn').innerText = 'استاد لاگ ان (ایڈمن)';
             document.getElementById('loginBtn').style.background = '#004d40';
+            document.getElementById('inputUser').value = '';
+            document.getElementById('inputPass').value = '';
             updateAll();
+            alert("آپ کامیابی سے لاگ آؤٹ ہو چکے ہیں اور سسٹم دوبارہ لاک ہو گیا ہے۔");
+        } else {
+            // اگر لاگ ان نہ ہو تو فارم پینل کھولے یا بند کرے
+            if(panel.style.display === 'block') {
+                panel.style.display = 'none';
+            } else {
+                panel.style.display = 'block';
+            }
+        }
+    }
+
+    // فارم میں لکھے گئے یوزر نیم اور پاسورڈ کو چیک کرنا
+    function checkCredentials() {
+        const user = document.getElementById('inputUser').value.trim();
+        const pass = document.getElementById('inputPass').value;
+
+        if(user === correctUser && pass === correctPass) {
+            isAdminLoggedIn = true;
+            document.getElementById('loginFormBox').style.display = 'none';
+            document.getElementById('adminControlBox').style.display = 'block';
+            document.getElementById('loginBtn').innerText = 'لاگ آؤٹ کریں (🔒)';
+            document.getElementById('loginBtn').style.background = '#b71c1c';
+            loadAdminStudentList();
+            updateAll();
+            alert("خوش آمدید ناصر صاحب! لاگ ان کامیاب۔ اب آپ حاضری لگا سکتے ہیں۔");
+        } else {
+            alert("غلط یوزر نیم یا پاسورڈ! دوبارہ کوشش کریں۔");
         }
     }
 
