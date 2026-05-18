@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعلیمی رجسٹر - ناصر ٹیوشن اکیڈمی</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+        
+        * { font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important; }
+
+        :root { 
+            --primary: #800000; /* کلیجی رنگ */
+            --present-clr: #1b5e20;
+            --absent-clr: #b71c1c;
+            --leave-clr: #ef6c00;
+        }
+
+        body { 
+            background-color: #800000; /* کلیجی بیک گراؤنڈ */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M50 50c0-5.52 4.48-10 10-10s10 4.48 10 10-4.48 10-10 10-10-4.48-10-10z'/%3E%3C/g%3E%3C/svg%3E");
+            padding: 10px; margin: 0; 
+        }
+
+        .container { 
+            max-width: 100%; margin: auto; background: #fff9e5; /* کریمی رنگ */
+            padding: 15px; border-radius: 20px; border: 3px solid #ffd700;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3); box-sizing: border-box;
+        }
+
+        .header-section { text-align: center; margin: -15px -15px 20px -15px; }
+        .banner-img { width: 100%; border-radius: 15px 15px 0 0; border-bottom: 4px solid #ffd700; display: block; }
+        
+        .urdu-date { 
+            background: #800000; color: white; padding: 5px 20px; 
+            border-radius: 50px; display: inline-block; margin-top: -20px;
+            position: relative; border: 2px solid #ffd700; font-size: 18px;
+        }
+
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+        .tab-btn { 
+            flex: 1; padding: 12px 2px; cursor: pointer; 
+            border: 2px solid var(--primary); background: white; 
+            font-size: 18px; font-weight: bold; color: var(--primary); border-radius: 10px;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 10px 5px; border: 1px solid #ddd; text-align: center; font-size: 18px; }
+        th { background-color: var(--primary); color: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        
+        .student-name { text-align: right !important; padding-right: 15px; font-weight: bold; width: 50%; }
+        
+        .status-btn { 
+            width: 90px; padding: 6px 0; cursor: pointer; font-weight: bold; 
+            border-radius: 6px; background: #eee; border: 1px solid #ccc; 
+            display: inline-block; font-size: 16px;
+        }
+        
+        .present { background-color: var(--present-clr) !important; color: white !important; }
+        .absent { background-color: var(--absent-clr) !important; color: white !important; }
+        .leave { background-color: var(--leave-clr) !important; color: white !important; }
+        
+        .num-present { color: var(--present-clr); font-weight: 900; font-family: Arial, sans-serif !important; font-size: 24px; }
+        .num-absent { color: var(--absent-clr); font-weight: 900; font-family: Arial, sans-serif !important; font-size: 24px; }
+        .num-leave { color: var(--leave-clr); font-weight: 900; font-family: Arial, sans-serif !important; font-size: 24px; }
+
+        /* ویڈیوز کے لیے خاص ڈیزائن */
+        .video-btn { background: #ff0000; color: white; border: none; padding: 6px 15px; border-radius: 5px; cursor: pointer; font-size: 15px; font-weight: bold; }
+        .video-container { display: none; padding: 10px; background: #f9f9f9; text-align: center; }
+        .video-container iframe { width: 100%; max-width: 560px; height: 315px; border-radius: 10px; border: 2px solid #ff0000; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+
+        .app-btn-container { margin-top: 10px; text-align: center; }
+        .open-app-btn { display: inline-block; background: #2e7d32; color: white; text-decoration: none; padding: 8px 15px; border-radius: 8px; font-size: 15px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        .footer-tools { margin-top: 20px; display: flex; gap: 10px; }
+        .btn-tool { padding: 12px; font-size: 17px; cursor: pointer; border: none; border-radius: 10px; color: white; flex: 1; font-weight: bold; }
+        
+        @media print {
+            .tabs, .footer-tools, input[type="date"] { display: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-section">
+        <img src="https://drive.google.com/thumbnail?id=1SU-J8TcKiP3d1f6qax0AqRMYt-XOgA83&sz=w1200" alt="Nasir Tuition Academy" class="banner-img">
+        <div id="displayUrduDate" class="urdu-date"></div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('dailyAtt', event)">حاضری</button>
+        <button class="tab-btn" onclick="openTab('attReport', event)">ماہانہ رپورٹ</button>
+        <button class="tab-btn" onclick="openTab('videoTab', event)">ریکارڈڈ لیکچرز</button>
+    </div>
+
+    <div id="dailyAtt" class="tab-content active">
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items: center;">
+            <input type="date" id="mainDate" style="padding: 5px; font-size: 16px; border-radius: 5px;" onchange="updateAll()">
+            <div style="color:var(--primary); font-weight:bold; font-size: 20px;">طلبہ کی تعداد: 7</div>
+        </div>
+        <table>
+            <thead><tr><th width="10%">نمبر</th><th>نام طالب علم</th><th width="30%">حاضری</th></tr></thead>
+            <tbody id="attTableBody"></tbody>
+        </table>
+    </div>
+
+    <div id="attReport" class="tab-content">
+        <div style="text-align:center; padding:10px; font-weight:bold; font-size:24px; color:var(--primary);" id="monthTitle"></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>نام طالب علم</th>
+                    <th style="background:var(--present-clr)">حاضر</th>
+                    <th style="background:var(--absent-clr)">غیر حاضر</th>
+                    <th style="background:var(--leave-clr)">رخصت</th>
+                </tr>
+            </thead>
+            <tbody id="attReportBody"></tbody>
+        </table>
+    </div>
+
+    <div id="videoTab" class="tab-content">
+        <table>
+            <thead><tr><th width="10%">نمبر</th><th>کلاس کا نام</th><th width="40%">لیکچرز دیکھیں</th></tr></thead>
+            <tbody id="videoTableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="footer-tools">
+        <button class="btn-tool" style="background:#333" onclick="window.print()">پرنٹ / پی ڈی ایف نکالیں</button>
+        <button class="btn-tool" style="background:var(--primary)" onclick="downloadBackup()">بیک اپ سیو کریں</button>
+    </div>
+</div>
+
+<script>
+    // حسن نواز کا نام نکال دیا گیا ہے، اب کل 7 بچے ہیں
+    const names = ["عبداللّٰه سخاوت", "عبدالاحد", "عبدالرافع", "سائرہ سخاوت", "صالقہ فرخ", "صالحہ فرخ", "ایمان وسیم"];
+    
+    // کلاسز کی فہرست
+    const classes = ["Nursery", "KG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "1st Year", "2nd Year"];
+    
+    // یوٹیوب پلے لسٹس کے لنکس
+    const videoLinks = {
+        "0": "PL3-aVTBoE-13a-F7F8gvljXXUhmPBQt4b", // Nursery
+        "1": "PL3-aVTBoE-11XkH4Oucx1bCuagVK5xIWW", // KG
+        "2": "PL3-aVTBoE-13Zv_8MITo5VHBX0gP7XrzH", // One
+        "3": "PL3-aVTBoE-10-6uL9MnAK8-l7daRxHPoo", // Two
+        "4": "PL3-aVTBoE-12fsu6IUMzyTfjS7vuzu4RM", // Three
+        "5": "PL3-aVTBoE-11GR-auZXLVyLdfZlGOvRs6", // 4th
+        "6": "PL3-aVTBoE-13o9mqOrjb-A8_KuZJsHNTE", // 5th
+        "7": "PL3-aVTBoE-10Ctf8DL9M7oSrh7IiLdJ8v", // 6th
+        "8": "PL3-aVTBoE-12Mymu2BcprIRl0XpN8DuXC", // 7th
+        "9": "PL3-aVTBoE-122Biy_jD6nKZz8r6ni8dHu", // 8th
+        "10": "PL3-aVTBoE-133k6m74VcwHLDHXoGNjHR1", // 9th
+        "11": "PL3-aVTBoE-13Wql3vNwSzzREfSgoPtge6", // 10th
+        "12": "PL3-aVTBoE-11xNaXRrLn395zd0hfUZDmB", // 1st Year
+        "13": "PL3-aVTBoE-1158pI59jJX8gnBz1lX9TZB"  // 2nd Year
+    };
+
+    const storageKey = 'nasir_tuition_academy_v1';
+
+    window.onload = function() {
+        if(!document.getElementById('mainDate').value) document.getElementById('mainDate').valueAsDate = new Date();
+        updateAll();
+        loadVideoTab();
+    };
+
+    function openTab(id, e) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        e.currentTarget.classList.add('active');
+        if(id === 'attReport') loadReports();
+    }
+
+    function updateAll() {
+        const date = document.getElementById('mainDate').value;
+        const dObj = new Date(date);
+        document.getElementById('displayUrduDate').innerText = dObj.toLocaleDateString('ur-PK', {day:'numeric', month:'long', year:'numeric'});
+
+        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        const dayData = data[date] || {};
+
+        const b1 = document.getElementById('attTableBody');
+        b1.innerHTML = '';
+
+        names.forEach((n, i) => {
+            const s = dayData[i] || { aS: '---', aC: 'status-btn' };
+            b1.innerHTML += `<tr><td>${i+1}</td><td class="student-name">${n}</td><td><div class="${s.aC}" onclick="tglA(this,${i})">${s.aS}</div></td></tr>`;
+        });
+    }
+
+    function loadVideoTab() {
+        const b4 = document.getElementById('videoTableBody');
+        b4.innerHTML = '';
+        classes.forEach((cName, i) => {
+            b4.innerHTML += `
+                <tr>
+                    <td>${i+1}</td>
+                    <td style="text-align:right !important; padding-right:15px; font-weight:bold;">${cName}</td>
+                    <td><button class="video-btn" onclick="toggleVideo(${i})">لیکچرز</button></td>
+                </tr>
+                <tr id="videoRow-${i}" class="video-container">
+                    <td colspan="3">
+                        <div id="videoArea-${i}"></div>
+                    </td>
+                </tr>`;
+        });
+    }
+
+    function toggleVideo(i) {
+        const row = document.getElementById(`videoRow-${i}`);
+        const area = document.getElementById(`videoArea-${i}`);
+        const playlistId = videoLinks[i];
+
+        if (row.style.display === "table-row") {
+            row.style.display = "none";
+            area.innerHTML = "";
+        } else {
+            document.querySelectorAll('.video-container').forEach(r => r.style.display = 'none');
+            row.style.display = "table-row";
+            
+            if(playlistId) {
+                const embedLink = `https://www.youtube.com/embed/videoseries?list=${playlistId}`;
+                const appLink = `https://youtube.com/playlist?list=${playlistId}`;
+                
+                area.innerHTML = `
+                    <iframe src="${embedLink}" frameborder="0" allowfullscreen></iframe>
+                    <div class="app-btn-container">
+                        <a href="${appLink}" target="_blank" class="open-app-btn">تمام ویڈیوز یوٹیوب ایپ میں دیکھیں 📱</a>
+                    </div>`;
+            }
+        }
+    }
+
+    function tglA(el, i) {
+        let s, c;
+        if(el.innerText==="---"){s="حاضر"; c="status-btn present";}
+        else if(el.innerText==="حاضر"){s="غیر حاضر"; c="status-btn absent";}
+        else if(el.innerText==="غیر حاضر"){s="رخصت"; c="status-btn leave";}
+        else {s="---"; c="status-btn";}
+        el.innerText=s; el.className=c; save(i,s,c);
+    }
+
+    function save(i, v, c) {
+        const d = document.getElementById('mainDate').value;
+        let data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        if(!data[d]) data[d] = {};
+        data[d][i] = {aS: v, aC: c};
+        localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+
+    function loadReports() {
+        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        const selDate = new Date(document.getElementById('mainDate').value);
+        const mName = selDate.toLocaleDateString('ur-PK', {month:'long', year:'numeric'});
+        const mKey = document.getElementById('mainDate').value.substring(0, 7);
+        
+        document.getElementById('monthTitle').innerText = "رپورٹ برائے: " + mName;
+        
+        const bA = document.getElementById('attReportBody');
+        bA.innerHTML = '';
+
+        names.forEach((n, i) => {
+            let p=0, ab=0, lv=0;
+            for(let d in data) {
+                if(d.startsWith(mKey) && data[d][i]) {
+                    const r = data[d][i];
+                    if(r.aS==="حاضر") p++; 
+                    else if(r.aS==="غیر حاضر") ab++; 
+                    else if(r.aS==="رخصت") lv++;
+                }
+            }
+            bA.innerHTML += `<tr><td class="student-name">${n}</td><td class="num-present">${p}</td><td class="num-absent">${ab}</td><td class="num-leave">${lv}</td></tr>`;
+        });
+    }
+
+    function downloadBackup() {
+        const data = localStorage.getItem(storageKey);
+        if(!data) return alert("بیک اپ کے لیے ڈیٹا موجود نہیں!");
+        const blob = new Blob([data], {type:'text/plain'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = 'nasir_academy_data_backup.txt'; a.click();
+    }
+</script>
+</body>
+</html>
+
