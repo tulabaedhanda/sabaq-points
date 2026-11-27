@@ -1,449 +1,1433 @@
 <!DOCTYPE html>
 <html lang="ur" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تعلیمی رجسٹر - ناصر ٹیوشن اکیڈمی</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
-        
-        * { font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مسجد سبق اور ماہانہ نمبر</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @font-face {
+      font-family: 'JameelNoori';
+      src: url('Jameel%20Noori%20Nastaleeq%202.ttf') format('truetype'),
+           url('Jameel Noori Nastaleeq 2.ttf') format('truetype'),
+           local('Jameel Noori Nastaleeq');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
 
-        :root { 
-            --primary: #800000; /* کلیجی رنگ */
-            --present-clr: #1b5e20;
-            --absent-clr: #b71c1c;
-            --leave-clr: #ef6c00;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'JameelNoori', 'Noto Nastaliq Urdu', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body { 
-            background-color: #800000; /* کلیجی بیک گراؤنڈ */
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M50 50c0-5.52 4.48-10 10-10s10 4.48 10 10-4.48 10-10 10-10-4.48-10-10z'/%3E%3C/g%3E%3C/svg%3E");
-            padding: 10px; margin: 0; 
-        }
+    .score-num {
+      font-family: 'Arial Black', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+      font-weight: 900 !important;
+      direction: ltr;
+      unicode-bidi: isolate;
+      letter-spacing: 0.5px;
+      line-height: 1.05;
+    }
 
-        .container { 
-            max-width: 100%; margin: auto; background: #fff9e5; /* کریمی رنگ */
-            padding: 15px; border-radius: 20px; border: 3px solid #ffd700;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3); box-sizing: border-box;
-        }
+    .sharp-gold-shine {
+      font-family: 'Arial Black', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+      font-weight: 900 !important;
+      direction: ltr;
+      unicode-bidi: isolate;
+      line-height: 1;
+      background-image: linear-gradient(
+        115deg,
+        #c87d00 0%,
+        #ffd700 24%,
+        #fff7b2 40%,
+        #ffffff 47%,
+        #ffd700 55%,
+        #b56900 74%,
+        #ffe45e 90%,
+        #c87d00 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #ffd700;
+      filter: none !important;
+      text-shadow: none !important;
+      animation: crispGoldSweep 2.6s linear infinite;
+    }
 
-        .header-section { text-align: center; margin: -15px -15px 20px -15px; }
-        .banner-img { width: 100%; border-radius: 15px 15px 0 0; border-bottom: 4px solid #ffd700; display: block; }
-        
-        .urdu-date { 
-            background: #800000; color: white; padding: 5px 20px; 
-            border-radius: 50px; display: inline-block; margin-top: -20px;
-            position: relative; border: 2px solid #ffd700; font-size: 18px;
-        }
+    @keyframes crispGoldSweep {
+      0% { background-position: 100% 50%; }
+      100% { background-position: -120% 50%; }
+    }
 
-        .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
-        .tab-btn { 
-            flex: 1; padding: 12px 2px; cursor: pointer; 
-            border: 2px solid var(--primary); background: white; 
-            font-size: 18px; font-weight: bold; color: var(--primary); border-radius: 10px;
-        }
-        .tab-btn.active { background: var(--primary); color: white; }
-        
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; }
-        th, td { padding: 10px 5px; border: 1px solid #ddd; text-align: center; font-size: 18px; }
-        th { background-color: var(--primary); color: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        
-        .student-name { text-align: right !important; padding-right: 15px; font-weight: bold; width: 50%; }
-        
-        .status-btn { 
-            width: 90px; padding: 6px 0; cursor: pointer; font-weight: bold; 
-            border-radius: 6px; background: #eee; border: 1px solid #ccc; 
-            display: inline-block; font-size: 16px;
-        }
-        
-        /* جب لاگ ان نہ ہو تو ماؤس اور ٹچ لاک کرنے کے لیے */
-        .status-btn.locked {
-            cursor: default;
-            pointer-events: none; /* اس سے ٹچ یا کلک بالکل کام نہیں کرے گا */
-        }
-        
-        .present { background-color: var(--present-clr) !important; color: white !important; }
-        .absent { background-color: var(--absent-clr) !important; color: white !important; }
-        .leave { background-color: var(--leave-clr) !important; color: white !important; }
-        
-        .num-present { color: var(--present-clr); font-weight: 900; font-family: Arial, sans-serif !important; font-size: 24px; }
-        .num-absent { color: var(--absent-clr); font-weight: 900; font-family: Arial, sans-serif !important; font-size: 24px; }
-        .num-leave { color: var(--leave-clr); font-weight: 900; font-family: Arial, sans-serif !important; font-size: 24px; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1b0638 0%, #430d73 45%, #9b145a 85%, #d93b20 100%);
+      background-attachment: fixed;
+      color: #fff;
+      padding: 10px 10px 70px 10px;
+      line-height: 1.95;
+    }
 
-        /* ویڈیوز کے لیے خاص ڈیزائن */
-        .video-btn { background: #ff0000; color: white; border: none; padding: 6px 15px; border-radius: 5px; cursor: pointer; font-size: 15px; font-weight: bold; }
-        .video-container { display: none; padding: 10px; background: #f9f9f9; text-align: center; }
-        .video-container iframe { width: 100%; max-width: 560px; height: 315px; border-radius: 10px; border: 2px solid #ff0000; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
 
-        .app-btn-container { margin-top: 10px; text-align: center; }
-        .open-app-btn { display: inline-block; background: #2e7d32; color: white; text-decoration: none; padding: 8px 15px; border-radius: 8px; font-size: 15px; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    /* مسجد بینر سیکشن */
+    .banner-wrapper {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 215, 0, 0.65);
+      border-radius: 20px;
+      padding: 8px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
 
-        .footer-tools { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
-        .btn-tool { padding: 12px; font-size: 17px; cursor: pointer; border: none; border-radius: 10px; color: white; flex: 1; min-width: 140px; font-weight: bold; }
-        
-        /* خوبصورت لاگ ان فارم اور ایڈمن پینل اسٹائلز */
-        .admin-panel { display: none; margin-top: 20px; padding: 15px; background: #fff; border: 2px dashed var(--primary); border-radius: 15px; }
-        .admin-title { font-size: 20px; color: var(--primary); font-weight: bold; margin-bottom: 15px; text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 5px; }
-        
-        .login-box { max-width: 320px; margin: 0 auto 15px auto; padding: 15px; background: #fff3cd; border: 1px solid #ffeeba; border-radius: 10px; text-align: center; }
-        .login-box h3 { margin: 0 0 10px 0; color: var(--primary); }
+    .active-banner-box {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #2b094c, #140529);
+      min-height: 95px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .form-group { display: flex; gap: 10px; margin-bottom: 15px; }
-        .vertical-form { display: flex; flex-direction: column; gap: 10px; align-items: center; }
-        .form-input { width: 100%; max-width: 250px; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; text-align: center; }
-        
-        .btn-add { background: var(--present-clr); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; }
-        .btn-login-submit { background: #004d40; color: white; border: none; padding: 10px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; width: 100%; max-width: 250px; }
-        .btn-delete { background: var(--absent-clr); color: white; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
+    .active-banner-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
 
-        @media print {
-            .tabs, .footer-tools, .admin-panel, input[type="date"] { display: none !important; }
-            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-        }
-    </style>
+    .mosque-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .thumb-btn {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: #1a0633;
+      cursor: pointer;
+      height: 54px;
+      opacity: 0.62;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+
+    .thumb-btn.active {
+      opacity: 1;
+      border: 2.5px solid #ffd200;
+      box-shadow: 0 0 14px rgba(255, 210, 0, 0.55);
+      transform: scale(1.01);
+    }
+
+    .thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* بنیادی بٹن */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 5px 14px;
+      font-size: 1.18rem;
+      line-height: 1.85;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .btn:active { transform: scale(0.96); }
+
+    .btn-add-class {
+      width: 100%;
+      background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+      color: #062114;
+      font-size: 1.32rem;
+      font-weight: bold;
+      margin-bottom: 14px;
+      border-radius: 15px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+      color: #240b36;
+      font-weight: bold;
+    }
+
+    .btn-icon {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 2px 10px;
+      font-size: 1rem;
+      border-radius: 9px;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.88);
+      padding: 2px 10px;
+      font-size: 1rem;
+      border-radius: 9px;
+    }
+
+    /* کلاس کارڈ */
+    .class-card {
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 13px;
+      margin-bottom: 18px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .class-header {
+      background: linear-gradient(90deg, #ff00cc 0%, #333399 100%);
+      border-radius: 14px;
+      padding: 7px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .class-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    /* ٹاپ 3 ونرز کارڈ */
+    .winner-box {
+      background: linear-gradient(135deg, #ffd200 0%, #ff8c00 50%, #ff3d54 100%);
+      border-radius: 16px;
+      padding: 9px;
+      margin-bottom: 13px;
+      border: 2px solid #fff5b8;
+      box-shadow: 0 6px 20px rgba(255, 140, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .winner-item {
+      background: rgba(20, 4, 40, 0.97);
+      border: 1.5px solid rgba(255, 215, 0, 0.75);
+      border-radius: 14px;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .winner-left-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .winner-pos-stylish {
+      font-family: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif !important;
+      font-style: italic;
+      font-weight: 900;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 1.7rem;
+      line-height: 1;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+      filter: none !important;
+    }
+
+    .winner-pos-stylish sup {
+      font-size: 0.98rem;
+      font-style: italic;
+      margin-left: 1px;
+      vertical-align: super;
+    }
+
+    .pos-1 {
+      background: linear-gradient(180deg, #fffde7 0%, #ffd700 55%, #d48806 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pos-2 {
+      background: linear-gradient(180deg, #ffffff 0%, #cfd8dc 55%, #90a4ae 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .pos-3 {
+      background: linear-gradient(180deg, #ffe0b2 0%, #ffab40 55%, #e65100 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .winner-name-side {
+      font-size: 2.55rem;
+      font-weight: bold;
+      line-height: 1.72;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .winner-pts-bare {
+      font-size: 3.65rem;
+      padding-left: 2px;
+      flex-shrink: 0;
+    }
+
+    /* نگران بچہ (مانیٹر) کارڈ */
+    .monitor-card {
+      background: linear-gradient(145deg, rgba(22, 11, 52, 0.95), rgba(49, 15, 84, 0.95));
+      border-radius: 16px;
+      padding: 11px;
+      margin-bottom: 12px;
+      border: 1.5px solid #a855f7;
+    }
+
+    .monitor-card.top-monitor {
+      border: 2.5px solid #ffd200;
+      box-shadow: 0 5px 18px rgba(255, 210, 0, 0.28);
+    }
+
+    .monitor-top {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: #052417;
+      border-radius: 12px;
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .monitor-card.top-monitor .monitor-top {
+      background: linear-gradient(135deg, #ffe259 0%, #ffa751 100%);
+      color: #240830;
+    }
+
+    .monitor-name-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .monitor-serial-num {
+      background: #140529;
+      color: #ffd200;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .monitor-name {
+      font-size: 1.55rem;
+      font-weight: bold;
+      line-height: 1.65;
+    }
+
+    .monitor-total-bare {
+      color: #140529;
+      font-size: 1.85rem;
+      padding-right: 4px;
+    }
+
+    /* دیئے گئے بچوں (بچوں کے بچے) کی فہرست */
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .student-row {
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      padding: 9px 14px;
+      border-right: 5px solid #38ef7d;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .student-info-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .student-name {
+      font-size: 1.52rem;
+      font-weight: bold;
+      line-height: 1.65;
+      color: #fff;
+    }
+
+    .student-btns-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pts-btn {
+      background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+      color: #06182c;
+      border: none;
+      border-radius: 10px;
+      padding: 1px 13px;
+      font-size: 1.12rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .pts-btn:active { transform: scale(0.95); }
+
+    .student-score-bare {
+      color: #ffffff;
+      font-size: 2.45rem;
+      padding: 4px 8px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .student-score-bare.editable {
+      cursor: pointer;
+    }
+
+    .student-score-bare.editable:active {
+      transform: scale(0.93);
+    }
+
+    .empty-text {
+      text-align: center;
+      padding: 10px;
+      font-size: 1.18rem;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    /* نیچے ایڈمن لاگ ان / سٹیٹس پٹی */
+    .admin-footer {
+      margin-top: 22px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-trigger-btn {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.88);
+      border-radius: 20px;
+      padding: 3px 16px;
+      font-size: 1.08rem;
+      cursor: pointer;
+    }
+
+    .sync-badge {
+      font-size: 1rem;
+      color: #38ef7d;
+      background: rgba(0, 0, 0, 0.38);
+      padding: 2px 12px;
+      border-radius: 20px;
+    }
+
+    /* ماڈل باکس */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 2, 24, 0.84);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(145deg, #2b094c, #59116e);
+      border: 2px solid #ffd200;
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .modal-title {
+      font-size: 1.38rem;
+      font-weight: bold;
+      color: #ffd200;
+      margin-bottom: 10px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 8px 13px;
+      font-size: 1.35rem;
+      line-height: 1.85;
+      border-radius: 12px;
+      border: 2px solid #00f2fe;
+      background: rgba(0, 0, 0, 0.45);
+      color: #fff;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .auth-input {
+      direction: ltr;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 1.05rem;
+      line-height: 1.5;
+      padding: 10px 13px;
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* نیچے گنتی والا کی بورڈ */
+    .keypad-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 2, 20, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .keypad-overlay.show { display: flex; }
+
+    .keypad-sheet {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(160deg, #1e073b 0%, #3d0e66 60%, #191345 100%);
+      border-top: 3px solid #ffd200;
+      border-radius: 24px 24px 0 0;
+      padding: 13px 13px 18px 13px;
+    }
+
+    .kp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .kp-title {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #ffd200;
+    }
+
+    .kp-close {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: #fff;
+      border-radius: 9px;
+      padding: 2px 11px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .kp-display {
+      background: rgba(0, 0, 0, 0.55);
+      border: 2px solid #00f2fe;
+      border-radius: 14px;
+      padding: 7px 12px;
+      margin-bottom: 9px;
+    }
+
+    .kp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.15rem;
+    }
+
+    .kp-expr { font-size: 1.35rem; color: #38ef7d; }
+    .kp-total { font-size: 1.75rem; color: #ffd200; }
+
+    .kp-modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .kp-mode {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 3px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .kp-mode.add-on { background: linear-gradient(135deg, #11998e, #38ef7d); color: #052216; }
+    .kp-mode.sub-on { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: #fff; }
+
+    .kp-grid {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .kp-key {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 4px;
+      font-family: 'Arial Black', 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+
+    .kp-key:active { transform: scale(0.94); }
+    .kp-plus { background: linear-gradient(135deg, #00c6ff, #0072ff); }
+    .kp-back { background: linear-gradient(135deg, #f7971e, #ffd200); color: #240b36; }
+    .kp-clr  { background: linear-gradient(135deg, #cb2d3e, #ef473a); font-family: 'JameelNoori', Tahoma, sans-serif; font-size: 1.2rem; }
+    .kp-save { grid-column: span 2; background: linear-gradient(135deg, #11998e, #38ef7d); color: #052216; font-family: 'JameelNoori', Tahoma, sans-serif; font-size: 1.4rem; }
+  </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="header-section">
-        <img src="https://drive.google.com/thumbnail?id=1SU-J8TcKiP3d1f6qax0AqRMYt-XOgA83&sz=w1200" alt="Nasir Tuition Academy" class="banner-img">
-        <div id="displayUrduDate" class="urdu-date"></div>
+  <!-- دونوں مسجدوں کے بینر -->
+  <div class="banner-wrapper">
+    <div class="active-banner-box" id="activeBannerBox"></div>
+    <div class="mosque-switcher" id="mosqueSwitcher"></div>
+  </div>
+
+  <!-- کلاس شامل کرنے کا بٹن (صرف لاگ ان ہونے پر نظر آئے گا) -->
+  <div id="adminTopBar" style="display:none;">
+    <button type="button" class="btn btn-add-class" onclick="openAddClass()">+ کلاس شامل کریں</button>
+  </div>
+
+  <!-- کلاسز، پوزیشنز، نگران بچے، اور ان کو دیئے گئے بچوں کی فہرست -->
+  <div id="classesArea"></div>
+
+  <!-- نیچے ایڈمن لاگ ان / سٹیٹس -->
+  <div class="admin-footer" id="adminFooter"></div>
+</div>
+
+<!-- نام لکھنے والا باکس -->
+<div class="modal-overlay" id="inputModal">
+  <form class="modal-box" onsubmit="submitModal(event)">
+    <div class="modal-title" id="modalTitle">نام لکھیں</div>
+    <input type="text" id="modalInput" class="modal-input" autocomplete="off" />
+    <div class="modal-btns">
+      <button type="button" class="btn btn-icon" onclick="closeModal()">منسوخ</button>
+      <button type="submit" class="btn btn-gold">محفوظ کریں</button>
+    </div>
+  </form>
+</div>
+
+<!-- ایڈمن لاگ ان باکس -->
+<div class="modal-overlay" id="loginModal" onclick="if(event.target===this) closeLoginModal()">
+  <form class="modal-box" onsubmit="handleAdminLogin(event)">
+    <div class="modal-title">🔐 ایڈمن لاگ ان</div>
+    <input type="email" id="loginEmail" class="modal-input auth-input" placeholder="Email address" value="tulabaedhanda@gmail.com" required />
+    <input type="password" id="loginPassword" class="modal-input auth-input" placeholder="Password" required />
+    <div id="loginError" style="color:#ff8a80; font-size:1.1rem; margin-bottom:10px; display:none;"></div>
+    <div class="modal-btns">
+      <button type="button" class="btn btn-icon" onclick="closeLoginModal()">منسوخ</button>
+      <button type="submit" id="loginSubmitBtn" class="btn btn-gold">لاگ ان کریں</button>
+    </div>
+  </form>
+</div>
+
+<!-- نیچے گنتی والا کی بورڈ -->
+<div class="keypad-overlay" id="keypadOverlay" onclick="if(event.target===this) closeKeypad()">
+  <div class="keypad-sheet">
+    <div class="kp-header">
+      <div class="kp-title" id="kpStudentName">بچے کا نام</div>
+      <button type="button" class="kp-close" onclick="closeKeypad()">✕ بند</button>
     </div>
 
-    <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('dailyAtt', event)">حاضری</button>
-        <button class="tab-btn" onclick="openTab('attReport', event)">ماہانہ رپورٹ</button>
-        <button class="tab-btn" onclick="openTab('videoTab', event)">ریکارڈڈ لیکچرز</button>
+    <div class="kp-display">
+      <div class="kp-row">
+        <span>پہلے: <strong id="kpBase" class="score-num" style="font-size:1.3rem;">0</strong></span>
+        <span class="kp-expr score-num" id="kpExpr">+ 0</span>
+      </div>
+      <div class="kp-row" style="border-top:1px dashed rgba(255,255,255,0.2); margin-top:4px; padding-top:4px;">
+        <span>نیا ٹوٹل:</span>
+        <span class="kp-total score-num" id="kpTotal">0</span>
+      </div>
     </div>
 
-    <div id="dailyAtt" class="tab-content active">
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px; align-items: center;">
-            <input type="date" id="mainDate" style="padding: 5px; font-size: 16px; border-radius: 5px;" onchange="updateAll()">
-            <div style="color:var(--primary); font-weight:bold; font-size: 20px;">طلبہ کی تعداد: <span id="studentCount">0</span></div>
-        </div>
-        <table>
-            <thead><tr><th width="10%">نمبر</th><th>نام طالب علم</th><th width="30%">حاضری</th></tr></thead>
-            <tbody id="attTableBody"></tbody>
-        </table>
+    <div class="kp-modes">
+      <button type="button" id="btnModeAdd" class="kp-mode add-on" onclick="setKpMode('add')">➕ جمع کریں</button>
+      <button type="button" id="btnModeSub" class="kp-mode" onclick="setKpMode('sub')">➖ کم کریں</button>
     </div>
 
-    <div id="attReport" class="tab-content">
-        <div style="text-align:center; padding:10px; font-weight:bold; font-size:24px; color:var(--primary);" id="monthTitle"></div>
-        <table>
-            <thead>
-                <tr>
-                    <th>نام طالب علم</th>
-                    <th style="background:var(--present-clr)">حاضر</th>
-                    <th style="background:var(--absent-clr)">غیر حاضر</th>
-                    <th style="background:var(--leave-clr)">رخصت</th>
-                </tr>
-            </thead>
-            <tbody id="attReportBody"></tbody>
-        </table>
-    </div>
+    <div class="kp-grid">
+      <button type="button" class="kp-key" onclick="kpDigit('1')">1</button>
+      <button type="button" class="kp-key" onclick="kpDigit('2')">2</button>
+      <button type="button" class="kp-key" onclick="kpDigit('3')">3</button>
+      <button type="button" class="kp-key kp-back" onclick="kpBack()">⌫</button>
 
-    <div id="videoTab" class="tab-content">
-        <table>
-            <thead><tr><th width="10%">نمبر</th><th>کلاس کا نام</th><th width="40%">لیکچرز دیکھیں</th></tr></thead>
-            <tbody id="videoTableBody"></tbody>
-        </table>
-    </div>
+      <button type="button" class="kp-key" onclick="kpDigit('4')">4</button>
+      <button type="button" class="kp-key" onclick="kpDigit('5')">5</button>
+      <button type="button" class="kp-key" onclick="kpDigit('6')">6</button>
+      <button type="button" class="kp-key kp-plus" onclick="kpPlus()">+</button>
 
-    <div id="adminPanel" class="admin-panel">
-        <div id="loginFormBox" class="login-box">
-            <h3>🔒 استاد لاگ ان</h3>
-            <div class="vertical-form">
-                <input type="text" id="inputUser" class="form-input" placeholder="یوزر نیم لکھیں">
-                <input type="password" id="inputPass" class="form-input" placeholder="پاسورڈ لکھیں">
-                <button class="btn-login-submit" onclick="checkCredentials()">لاگ ان کریں</button>
-            </div>
-        </div>
+      <button type="button" class="kp-key" onclick="kpDigit('7')">7</button>
+      <button type="button" class="kp-key" onclick="kpDigit('8')">8</button>
+      <button type="button" class="kp-key" onclick="kpDigit('9')">9</button>
+      <button type="button" class="kp-key kp-clr" onclick="kpClear()">صاف</button>
 
-        <div id="adminControlBox" style="display: none;">
-            <div class="admin-title">استاد کنٹرول پینل (داخلہ و اخراج فارم)</div>
-            <div class="form-group">
-                <input type="text" id="newStudentName" class="form-input" style="max-width:100%; text-align:right;" placeholder="نئے طالب علم کا نام لکھیں...">
-                <button class="btn-add" onclick="addStudent()">شامل کریں</button>
-            </div>
-            
-            <table style="margin-top: 10px; background: #fff2cc;">
-                <thead>
-                    <tr>
-                        <th width="15%">نمبر</th>
-                        <th>نام طالب علم</th>
-                        <th width="25%">ریکارڈ خارج کریں</th>
-                    </tr>
-                </thead>
-                <tbody id="adminStudentList"></tbody>
-            </table>
-        </div>
+      <button type="button" class="kp-key" onclick="kpDot()">.</button>
+      <button type="button" class="kp-key" onclick="kpDigit('0')">0</button>
+      <button type="button" class="kp-key kp-save" onclick="kpSave()">✔ محفوظ کریں</button>
     </div>
-
-    <div class="footer-tools">
-        <button class="btn-tool" style="background:#333" onclick="window.print()">پرنٹ / پی ڈی ایف نکالیں</button>
-        <button class="btn-tool" style="background:var(--primary)" onclick="downloadBackup()">بیک اپ سیو کریں</button>
-        <button class="btn-tool" id="loginBtn" style="background:#004d40" onclick="toggleAdminPanelVisual()">استاد لاگ ان (ایڈمن)</button>
-    </div>
+  </div>
 </div>
 
 <script>
-    const defaultNames = ["عبداللّٰه سخاوت", "عبدالاحد", "عبدالرافع", "سائرہ سخاوت", "صالقہ فرخ", "صالحہ فرخ", "ایمان وسیم"];
-    const classes = ["Nursery", "KG", "Class 1", "Class 2", "Class 3", "Class 4", "Class 5", "Class 6", "Class 7", "Class 8", "Class 9", "Class 10", "1st Year", "2nd Year"];
-    
-    const videoLinks = {
-        "0": "PL3-aVTBoE-13a-F7F8gvljXXUhmPBQt4b", "1": "PL3-aVTBoE-11XkH4Oucx1bCuagVK5xIWW", 
-        "2": "PL3-aVTBoE-13Zv_8MITo5VHBX0gP7XrzH", "3": "PL3-aVTBoE-10-6uL9MnAK8-l7daRxHPoo", 
-        "4": "PL3-aVTBoE-12fsu6IUMzyTfjS7vuzu4RM", "5": "PL3-aVTBoE-11GR-auZXLVyLdfZlGOvRs6", 
-        "6": "PL3-aVTBoE-13o9mqOrjb-A8_KuZJsHNTE", "7": "PL3-aVTBoE-10Ctf8DL9M7oSrh7IiLdJ8v", 
-        "8": "PL3-aVTBoE-12Mymu2BcprIRl0XpN8DuXC", "9": "PL3-aVTBoE-122Biy_jD6nKZz8r6ni8dHu", 
-        "10": "PL3-aVTBoE-133k6m74VcwHLDHXoGNjHR1", "11": "PL3-aVTBoE-13Wql3vNwSzzREfSgoPtge6", 
-        "12": "PL3-aVTBoE-11xNaXRrLn395zd0hfUZDmB", "13": "PL3-aVTBoE-1158pI59jJX8gnBz1lX9TZB"
-    };
+  const SUPABASE_URL = 'https://fetygtmtqufoamyumjjy.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_wpRuG6Un5k4bDjLYEIjqng_yFUt79Q1';
+  const ADMIN_EMAIL = 'tulabaedhanda@gmail.com';
+  const TABLE_NAME = 'masjid_sabaq_board';
+  const ROW_ID = 'main';
 
-    const storageKey = 'nasir_tuition_academy_v1';
-    const namesKey = 'nasir_academy_student_names';
-    
-    // سیکیورٹی کریڈنشلز
-    const correctUser = "nasirali258";
-    const correctPass = "merayquaidjalali";
-    
-    let isAdminLoggedIn = false;
-    let names = [];
+  const sb = (window.supabase && SUPABASE_URL.startsWith('https://'))
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
-    window.onload = function() {
-        const savedNames = localStorage.getItem(namesKey);
-        if(savedNames) {
-            names = JSON.parse(savedNames);
-        } else {
-            names = [...defaultNames];
-            localStorage.setItem(namesKey, JSON.stringify(names));
+  let currentUser = null;
+  let syncStatusText = '';
+
+  function isAdmin() {
+    if (!sb) return true;
+    return Boolean(
+      currentUser &&
+      currentUser.email &&
+      currentUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+    );
+  }
+
+  const MOSQUES_CONFIG = [
+    {
+      id: 'mosque_1',
+      label: 'مسجد 1',
+      driveId: '14gvvqSRfnYOuw3dRHC82f5aotvgxxXHe'
+    },
+    {
+      id: 'mosque_2',
+      label: 'مسجد 2',
+      driveId: '1Ko21kDbNI_XjjtV0MxVOGyDvnTEIvxgh'
+    }
+  ];
+
+  function getBannerPrimaryUrl(driveId) {
+    return `https://lh3.googleusercontent.com/d/${driveId}`;
+  }
+
+  function getBannerFallbackUrl(driveId) {
+    return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
+  }
+
+  const STORAGE_KEY = 'masjid_nigrans_v1';
+
+  function cleanNum(num) {
+    return Math.round((Number(num) + Number.EPSILON) * 1000) / 1000;
+  }
+
+  function getStylishOrdinalHtml(index) {
+    if (index === 0) return '1<sup>st</sup>';
+    if (index === 1) return '2<sup>nd</sup>';
+    return '3<sup>rd</sup>';
+  }
+
+  let appData = {
+    activeMosqueId: 'mosque_1',
+    records: {
+      mosque_1: [],
+      mosque_2: []
+    }
+  };
+
+  function loadLocalCache() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.records) {
+          appData = parsed;
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function saveLocalCache() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function hasAnyRecords(recordsObj) {
+    if (!recordsObj) return false;
+    const m1 = Array.isArray(recordsObj.mosque_1) ? recordsObj.mosque_1.length : 0;
+    const m2 = Array.isArray(recordsObj.mosque_2) ? recordsObj.mosque_2.length : 0;
+    return (m1 + m2) > 0;
+  }
+
+  // Supabase سے لائیو ریکارڈ لوڈ کرنا
+  async function fetchCloudData() {
+    if (!sb) return;
+    try {
+      const { data, error } = await sb
+        .from(TABLE_NAME)
+        .select('data')
+        .eq('id', ROW_ID)
+        .single();
+
+      if (!error && data && data.data && data.data.records) {
+        const cloudHasData = hasAnyRecords(data.data.records);
+        const localHasData = hasAnyRecords(appData.records);
+
+        if (!cloudHasData && localHasData) {
+          if (isAdmin()) {
+            await saveData();
+          }
+          return;
         }
 
-        if(!document.getElementById('mainDate').value) document.getElementById('mainDate').valueAsDate = new Date();
-        updateAll();
-        loadVideoTab();
-    };
-
-    function openTab(id, e) {
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById(id).classList.add('active');
-        e.currentTarget.classList.add('active');
-        if(id === 'attReport') loadReports();
-    }
-
-    function updateAll() {
-        const date = document.getElementById('mainDate').value;
-        const dObj = new Date(date);
-        document.getElementById('displayUrduDate').innerText = dObj.toLocaleDateString('ur-PK', {day:'numeric', month:'long', year:'numeric'});
-        document.getElementById('studentCount').innerText = names.length;
-
-        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
-        const dayData = data[date] || {};
-
-        const b1 = document.getElementById('attTableBody');
-        b1.innerHTML = '';
-
-        names.forEach((n, i) => {
-            const s = dayData[n] || { aS: '---', aC: 'status-btn' };
-            // اگر لاگ ان نہ ہو تو 'locked' کلاس شامل ہو جائے گی جس سے کلک یا ٹچ بالکل بے اثر ہو جائے گا
-            const lockClass = isAdminLoggedIn ? '' : ' locked';
-            b1.innerHTML += `<tr><td>${i+1}</td><td class="student-name">${n}</td><td><div class="${s.aC}${lockClass}" onclick="tglA(this,'${n}')">${s.aS}</div></td></tr>`;
-        });
-
-        if(isAdminLoggedIn) loadAdminStudentList();
-    }
-
-    function loadVideoTab() {
-        const b4 = document.getElementById('videoTableBody');
-        b4.innerHTML = '';
-        classes.forEach((cName, i) => {
-            b4.innerHTML += `
-                <tr>
-                    <td>${i+1}</td>
-                    <td style="text-align:right !important; padding-right:15px; font-weight:bold;">${cName}</td>
-                    <td><button class="video-btn" onclick="toggleVideo(${i})">لیکچرز</button></td>
-                </tr>
-                <tr id="videoRow-${i}" class="video-container">
-                    <td colspan="3">
-                        <div id="videoArea-${i}"></div>
-                    </td>
-                </tr>`;
-        });
-    }
-
-    function toggleVideo(i) {
-        const row = document.getElementById(`videoRow-${i}`);
-        const area = document.getElementById(`videoArea-${i}`);
-        const playlistId = videoLinks[i];
-
-        if (row.style.display === "table-row") {
-            row.style.display = "none";
-            area.innerHTML = "";
-        } else {
-            document.querySelectorAll('.video-container').forEach(r => r.style.display = 'none');
-            row.style.display = "table-row";
-            
-            if(playlistId) {
-                const embedLink = `https://www.youtube.com/embed/videoseries?list=${playlistId}`;
-                const appLink = `https://youtube.com/playlist?list=${playlistId}`;
-                
-                area.innerHTML = `
-                    <iframe src="${embedLink}" frameborder="0" allowfullscreen></iframe>
-                    <div class="app-btn-container">
-                        <a href="${appLink}" target="_blank" class="open-app-btn">تمام ویڈیوز یوٹیوب ایپ میں دیکھیں 📱</a>
-                    </div>`;
-            }
-        }
-    }
-
-    function tglA(el, studentName) {
-        if(!isAdminLoggedIn) return; // محفوظ لاک: لاگ ان کے بغیر یہ فنکشن آگے چلے گا ہی نہیں
-        let s, c;
-        if(el.innerText==="---"){s="حاضر"; c="status-btn present";}
-        else if(el.innerText==="حاضر"){s="غیر حاضر"; c="status-btn absent";}
-        else if(el.innerText==="غیر حاضر"){s="رخصت"; c="status-btn leave";}
-        else {s="---"; c="status-btn";}
-        el.innerText=s; el.className=c; save(studentName,s,c);
-    }
-
-    function save(studentName, v, c) {
-        const d = document.getElementById('mainDate').value;
-        let data = JSON.parse(localStorage.getItem(storageKey) || '{}');
-        if(!data[d]) data[d] = {};
-        data[d][studentName] = {aS: v, aC: c};
-        localStorage.setItem(storageKey, JSON.stringify(data));
-    }
-
-    function loadReports() {
-        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
-        const selDate = new Date(document.getElementById('mainDate').value);
-        const mName = selDate.toLocaleDateString('ur-PK', {month:'long', year:'numeric'});
-        const mKey = document.getElementById('mainDate').value.substring(0, 7);
-        
-        document.getElementById('monthTitle').innerText = "رپورٹ برائے: " + mName;
-        
-        const bA = document.getElementById('attReportBody');
-        bA.innerHTML = '';
-
-        names.forEach((n, i) => {
-            let p=0, ab=0, lv=0;
-            for(let d in data) {
-                if(d.startsWith(mKey) && data[d][n]) {
-                    const r = data[d][n];
-                    if(r.aS==="حاضر") p++; 
-                    else if(r.aS==="غیر حاضر") ab++; 
-                    else if(r.aS==="رخصت") lv++;
-                }
-            }
-            bA.innerHTML += `<tr><td class="student-name">${n}</td><td class="num-present">${p}</td><td class="num-absent">${ab}</td><td class="num-leave">${lv}</td></tr>`;
-        });
-    }
-
-    // نیچے والا مین بٹن دبانے پر لاگ ان فارم سیکشن کو دکھانا یا چھپانا
-    function toggleAdminPanelVisual() {
-        const panel = document.getElementById('adminPanel');
-        if(isAdminLoggedIn) {
-            // اگر لاگ ان ہو تو براہِ راست لاگ آؤٹ کر دے
-            isAdminLoggedIn = false;
-            panel.style.display = 'none';
-            document.getElementById('adminControlBox').style.display = 'none';
-            document.getElementById('loginFormBox').style.display = 'block';
-            document.getElementById('loginBtn').innerText = 'استاد لاگ ان (ایڈمن)';
-            document.getElementById('loginBtn').style.background = '#004d40';
-            document.getElementById('inputUser').value = '';
-            document.getElementById('inputPass').value = '';
-            updateAll();
-            alert("آپ کامیابی سے لاگ آؤٹ ہو چکے ہیں اور سسٹم دوبارہ لاک ہو گیا ہے۔");
-        } else {
-            // اگر لاگ ان نہ ہو تو فارم پینل کھولے یا بند کرے
-            if(panel.style.display === 'block') {
-                panel.style.display = 'none';
-            } else {
-                panel.style.display = 'block';
-            }
-        }
-    }
-
-    // فارم میں لکھے گئے یوزر نیم اور پاسورڈ کو چیک کرنا
-    function checkCredentials() {
-        const user = document.getElementById('inputUser').value.trim();
-        const pass = document.getElementById('inputPass').value;
-
-        if(user === correctUser && pass === correctPass) {
-            isAdminLoggedIn = true;
-            document.getElementById('loginFormBox').style.display = 'none';
-            document.getElementById('adminControlBox').style.display = 'block';
-            document.getElementById('loginBtn').innerText = 'لاگ آؤٹ کریں (🔒)';
-            document.getElementById('loginBtn').style.background = '#b71c1c';
-            loadAdminStudentList();
-            updateAll();
-            alert("خوش آمدید ناصر صاحب! لاگ ان کامیاب۔ اب آپ حاضری لگا سکتے ہیں۔");
-        } else {
-            alert("غلط یوزر نیم یا پاسورڈ! دوبارہ کوشش کریں۔");
-        }
-    }
-
-    function addStudent() {
-        const input = document.getElementById('newStudentName');
-        const name = input.value.trim();
-        if(!name) return alert("براہ کرم بچے کا نام لکھیں!");
-        if(names.includes(name)) return alert("یہ نام پہلے سے لسٹ میں موجود ہے!");
-        
-        names.push(name);
-        localStorage.setItem(namesKey, JSON.stringify(names));
-        input.value = '';
-        updateAll();
-    }
-
-    function deleteStudent(studentName) {
-        if(confirm(`کیا آپ واقعی "${studentName}" کا نام اور سارا ریکارڈ خارج کرنا چاہتے ہیں؟`)) {
-            names = names.filter(n => n !== studentName);
-            localStorage.setItem(namesKey, JSON.stringify(names));
-
-            let data = JSON.parse(localStorage.getItem(storageKey) || '{}');
-            for(let d in data) {
-                if(data[d][studentName]) {
-                    delete data[d][studentName];
-                }
-            }
-            localStorage.setItem(storageKey, JSON.stringify(data));
-            
-            updateAll();
-        }
-    }
-
-    function loadAdminStudentList() {
-        const body = document.getElementById('adminStudentList');
-        body.innerHTML = '';
-        names.forEach((n, i) => {
-            body.innerHTML += `
-                <tr>
-                    <td>${i+1}</td>
-                    <td style="text-align:right; padding-right:15px; font-weight:bold;">${n}</td>
-                    <td><button class="btn-delete" onclick="deleteStudent('${n}')">خارج کریں ❌</button></td>
-                </tr>`;
-        });
-    }
-
-    function downloadBackup() {
-        const data = localStorage.getItem(storageKey);
-        const savedNames = localStorage.getItem(namesKey);
-        if(!data && !savedNames) return alert("بیک اپ کے لیے ڈیٹا موجود نہیں!");
-        
-        const backupObject = {
-            attendance: JSON.parse(data || '{}'),
-            students: JSON.parse(savedNames || '[]')
+        const currentSelected = appData.activeMosqueId || 'mosque_1';
+        appData = {
+          activeMosqueId: currentSelected,
+          records: {
+            mosque_1: data.data.records.mosque_1 || [],
+            mosque_2: data.data.records.mosque_2 || []
+          }
         };
-        
-        const blob = new Blob([JSON.stringify(backupObject)], {type:'text/plain'});
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-        a.download = 'nasir_academy_full_backup.txt'; a.click();
+        saveLocalCache();
+        render();
+      }
+    } catch (err) {
+      console.error('Cloud fetch error:', err);
     }
+  }
+
+  // Supabase پر ریکارڈ محفوظ کرنا
+  async function saveData() {
+    saveLocalCache();
+    if (!sb || !isAdmin()) return;
+
+    syncStatusText = 'محفوظ ہو رہا ہے...';
+    renderFooter();
+
+    try {
+      const { error } = await sb
+        .from(TABLE_NAME)
+        .upsert({
+          id: ROW_ID,
+          data: {
+            activeMosqueId: appData.activeMosqueId,
+            records: appData.records
+          },
+          updated_at: new Date().toISOString()
+        });
+
+      if (error) {
+        syncStatusText = 'محفوظ کرنے میں خرابی!';
+        alert('ریکارڈ لائیو محفوظ نہیں ہو سکا۔ پہلے Supabase میں SQL کوڈ چلائیں۔');
+      } else {
+        syncStatusText = 'لائیو محفوظ ہو گیا ✓';
+      }
+    } catch (err) {
+      syncStatusText = 'انٹرنیٹ خرابی!';
+    }
+    renderFooter();
+  }
+
+  function getActiveClasses() {
+    if (!appData.records[appData.activeMosqueId]) {
+      appData.records[appData.activeMosqueId] = [];
+    }
+    return appData.records[appData.activeMosqueId];
+  }
+
+  function switchMosque(mosqueId) {
+    appData.activeMosqueId = mosqueId;
+    saveLocalCache();
+    render();
+  }
+
+  // ایڈمن لاگ ان / لاگ آؤٹ
+  function openLoginModal() {
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginModal').classList.add('show');
+    setTimeout(() => document.getElementById('loginPassword').focus(), 60);
+  }
+
+  function closeLoginModal() {
+    document.getElementById('loginModal').classList.remove('show');
+  }
+
+  async function handleAdminLogin(e) {
+    e.preventDefault();
+    if (!sb) return;
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const btn = document.getElementById('loginSubmitBtn');
+    const errBox = document.getElementById('loginError');
+
+    if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      errBox.textContent = 'صرف مجاز ایڈمن ای میل سے لاگ ان کی اجازت ہے۔';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    btn.textContent = 'لاگ ان ہو رہا ہے...';
+    btn.disabled = true;
+    errBox.style.display = 'none';
+
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+    btn.textContent = 'لاگ ان کریں';
+    btn.disabled = false;
+
+    if (error) {
+      errBox.textContent = 'ای میل یا پاس ورڈ غلط ہے۔';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    currentUser = data.user;
+    closeLoginModal();
+    await fetchCloudData();
+    render();
+  }
+
+  async function handleAdminLogout() {
+    if (!sb) return;
+    await sb.auth.signOut();
+    currentUser = null;
+    syncStatusText = '';
+    render();
+  }
+
+  // نام درج کرنے والا ماڈل
+  let modalCallback = null;
+
+  function openModal({ title, placeholder = '', defaultValue = '', onSave }) {
+    if (!isAdmin()) return;
+    document.getElementById('modalTitle').textContent = title;
+    const inp = document.getElementById('modalInput');
+    inp.placeholder = placeholder;
+    inp.value = defaultValue;
+    modalCallback = onSave;
+    document.getElementById('inputModal').classList.add('show');
+    setTimeout(() => inp.focus(), 60);
+  }
+
+  function closeModal() {
+    document.getElementById('inputModal').classList.remove('show');
+    modalCallback = null;
+  }
+
+  function submitModal(e) {
+    if (e) e.preventDefault();
+    const val = document.getElementById('modalInput').value.trim();
+    const cb = modalCallback;
+    closeModal();
+    if (cb && val) cb(val);
+  }
+
+  // کلاس، نگران بچہ، اور دیئے گئے بچے
+  function openAddClass() {
+    if (!isAdmin()) return;
+    const classes = getActiveClasses();
+    openModal({
+      title: 'کلاس کا نام لکھیں',
+      placeholder: `مثلاً: کلاس ${classes.length + 1}`,
+      onSave: (name) => {
+        classes.push({
+          id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name,
+          monitors: []
+        });
+        saveData();
+        render();
+      }
+    });
+  }
+
+  function renameClass(classId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    if (!cls) return;
+    openModal({
+      title: 'کلاس کا نام بدلیں',
+      defaultValue: cls.name,
+      onSave: (name) => {
+        cls.name = name;
+        saveData();
+        render();
+      }
+    });
+  }
+
+  function deleteClass(classId) {
+    if (!isAdmin()) return;
+    if (!confirm('کیا آپ اس کلاس کو حذف کرنا چاہتے ہیں؟')) return;
+    appData.records[appData.activeMosqueId] = getActiveClasses().filter(c => c.id !== classId);
+    saveData();
+    render();
+  }
+
+  function openAddMonitor(classId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    if (!cls) return;
+    openModal({
+      title: `${cls.name} میں نگران بچے کا نام`,
+      placeholder: 'نگران بچے کا نام لکھیں...',
+      onSave: (name) => {
+        cls.monitors.push({
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name,
+          students: []
+        });
+        saveData();
+        render();
+      }
+    });
+  }
+
+  function renameMonitor(classId, monitorId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    if (!mon) return;
+    openModal({
+      title: 'نگران بچے کا نام بدلیں',
+      defaultValue: mon.name,
+      onSave: (name) => {
+        mon.name = name;
+        saveData();
+        render();
+      }
+    });
+  }
+
+  function deleteMonitor(classId, monitorId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    if (!cls) return;
+    if (!confirm('کیا آپ اس نگران بچے اور اس کے گروپ کو حذف کرنا چاہتے ہیں؟')) return;
+    cls.monitors = cls.monitors.filter(m => m.id !== monitorId);
+    saveData();
+    render();
+  }
+
+  function openAddStudent(classId, monitorId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    if (!mon) return;
+    openModal({
+      title: `${mon.name} کو دیا جانے والا بچہ`,
+      placeholder: 'بچے کا نام لکھیں...',
+      onSave: (name) => {
+        mon.students.push({
+          id: 's_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          name,
+          points: 0
+        });
+        saveData();
+        render();
+      }
+    });
+  }
+
+  function renameStudent(classId, monitorId, studentId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    const st = mon?.students.find(s => s.id === studentId);
+    if (!st) return;
+    openModal({
+      title: 'بچے کا نام بدلیں',
+      defaultValue: st.name,
+      onSave: (name) => {
+        st.name = name;
+        saveData();
+        render();
+      }
+    });
+  }
+
+  function deleteStudent(classId, monitorId, studentId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    if (!mon) return;
+    if (!confirm('کیا آپ اس بچے کو نکالنا چاہتے ہیں؟')) return;
+    mon.students = mon.students.filter(s => s.id !== studentId);
+    saveData();
+    render();
+  }
+
+  // نیچے گنتی والا کی بورڈ
+  let kpTarget = null;
+  let kpMode = 'add';
+  let kpTokens = [''];
+
+  function openKeypad(classId, monitorId, studentId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    const st = mon?.students.find(s => s.id === studentId);
+    if (!st) return;
+
+    kpTarget = { classId, monitorId, studentId, base: cleanNum(st.points || 0) };
+    kpMode = 'add';
+    kpTokens = [''];
+    document.getElementById('kpStudentName').textContent = st.name;
+    updateKpScreen();
+    document.getElementById('keypadOverlay').classList.add('show');
+  }
+
+  function closeKeypad() {
+    document.getElementById('keypadOverlay').classList.remove('show');
+    kpTarget = null;
+  }
+
+  function setKpMode(m) {
+    kpMode = m;
+    updateKpScreen();
+  }
+
+  function kpDigit(d) {
+    let curr = kpTokens[kpTokens.length - 1];
+    curr = curr === '0' ? d : (curr.length < 7 ? curr + d : curr);
+    kpTokens[kpTokens.length - 1] = curr;
+    updateKpScreen();
+  }
+
+  function kpDot() {
+    let curr = kpTokens[kpTokens.length - 1];
+    if (curr.includes('.')) return;
+    kpTokens[kpTokens.length - 1] = curr === '' ? '0.' : curr + '.';
+    updateKpScreen();
+  }
+
+  function kpPlus() {
+    const curr = kpTokens[kpTokens.length - 1];
+    if (curr === '' || curr === '0.') return;
+    kpTokens.push('');
+    updateKpScreen();
+  }
+
+  function kpBack() {
+    let curr = kpTokens[kpTokens.length - 1];
+    if (curr.length > 0) {
+      kpTokens[kpTokens.length - 1] = curr.slice(0, -1);
+    } else if (kpTokens.length > 1) {
+      kpTokens.pop();
+    }
+    updateKpScreen();
+  }
+
+  function kpClear() {
+    kpTokens = [''];
+    updateKpScreen();
+  }
+
+  function getKpSum() {
+    return kpTokens.reduce((acc, t) => {
+      const n = parseFloat(t);
+      return isNaN(n) ? acc : cleanNum(acc + n);
+    }, 0);
+  }
+
+  function updateKpScreen() {
+    if (!kpTarget) return;
+    const entered = getKpSum();
+    const nextTotal = kpMode === 'add'
+      ? cleanNum(kpTarget.base + entered)
+      : Math.max(0, cleanNum(kpTarget.base - entered));
+
+    document.getElementById('kpBase').textContent = kpTarget.base;
+    const expr = kpTokens.map(t => (t === '' ? '0' : t)).join(' + ');
+    const sign = kpMode === 'add' ? '+' : '-';
+    document.getElementById('kpExpr').textContent =
+      kpTokens.length > 1 ? `${sign} (${expr} = ${entered})` : `${sign} ${expr}`;
+    document.getElementById('kpTotal').textContent = nextTotal;
+
+    document.getElementById('btnModeAdd').className = 'kp-mode' + (kpMode === 'add' ? ' add-on' : '');
+    document.getElementById('btnModeSub').className = 'kp-mode' + (kpMode === 'sub' ? ' sub-on' : '');
+  }
+
+  function kpSave() {
+    if (!kpTarget || !isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === kpTarget.classId);
+    const mon = cls?.monitors.find(m => m.id === kpTarget.monitorId);
+    const st = mon?.students.find(s => s.id === kpTarget.studentId);
+    if (!st) return;
+
+    const entered = getKpSum();
+    st.points = kpMode === 'add'
+      ? cleanNum((st.points || 0) + entered)
+      : Math.max(0, cleanNum((st.points || 0) - entered));
+
+    saveData();
+    closeKeypad();
+    render();
+  }
+
+  function getMonitorTotal(monitor) {
+    return cleanNum(
+      (monitor.students || []).reduce((sum, st) => sum + cleanNum(st.points || 0), 0)
+    );
+  }
+
+  function renderFooter() {
+    const footer = document.getElementById('adminFooter');
+    if (!sb) {
+      footer.innerHTML = `<span class="sync-badge">آف لائن موڈ</span>`;
+      return;
+    }
+
+    if (isAdmin()) {
+      footer.innerHTML = `
+        ${syncStatusText ? `<span class="sync-badge">${syncStatusText}</span>` : ''}
+        <button type="button" class="admin-trigger-btn" onclick="handleAdminLogout()">🚪 لاگ آؤٹ</button>
+      `;
+    } else {
+      footer.innerHTML = `
+        <button type="button" class="admin-trigger-btn" onclick="openLoginModal()">🔐 ایڈمن لاگ ان</button>
+      `;
+    }
+  }
+
+  function render() {
+    const admin = isAdmin();
+    const activeMosque = MOSQUES_CONFIG.find(m => m.id === appData.activeMosqueId) || MOSQUES_CONFIG[0];
+
+    // 1. فعال مسجد کا بڑا بینر
+    document.getElementById('activeBannerBox').innerHTML = `
+      <img
+        class="active-banner-img"
+        src="${getBannerPrimaryUrl(activeMosque.driveId)}"
+        onerror="this.onerror=null; this.src='${getBannerFallbackUrl(activeMosque.driveId)}';"
+        alt="${activeMosque.label}"
+      />
+    `;
+
+    // 2. دونوں مسجدوں کے بینر سوئچر
+    document.getElementById('mosqueSwitcher').innerHTML = MOSQUES_CONFIG.map(m => `
+      <button type="button" class="thumb-btn ${m.id === activeMosque.id ? 'active' : ''}" onclick="switchMosque('${m.id}')">
+        <img
+          src="${getBannerPrimaryUrl(m.driveId)}"
+          onerror="this.onerror=null; this.src='${getBannerFallbackUrl(m.driveId)}';"
+          alt="${m.label}"
+        />
+      </button>
+    `).join('');
+
+    // 3. کلاس شامل کرنے والا بٹن صرف لاگ ان حالت میں دکھائیں
+    document.getElementById('adminTopBar').style.display = admin ? 'block' : 'none';
+
+    // 4. کلاسز، پوزیشنز، نگران بچے اور ان کے بچے
+    const classes = getActiveClasses();
+    const classesArea = document.getElementById('classesArea');
+
+    if (classes.length === 0) {
+      classesArea.innerHTML = `
+        <div class="class-card">
+          <div class="empty-text">${admin ? 'ابھی کوئی کلاس شامل نہیں کی گئی۔ اوپر <strong>"+ کلاس شامل کریں"</strong> دبا کر پہلی کلاس بنائیں۔' : 'ابھی ریکارڈ درج نہیں ہوا۔'}</div>
+        </div>
+      `;
+      renderFooter();
+      return;
+    }
+
+    classesArea.innerHTML = classes.map(cls => {
+      const rankedMonitors = [...cls.monitors]
+        .map(mon => ({
+          ...mon,
+          totalPoints: getMonitorTotal(mon)
+        }))
+        .sort((a, b) => b.totalPoints - a.totalPoints);
+
+      // پوزیشنز (1st, 2nd, 3rd اور ان کے پوائنٹس) — لاگ ان اور لاگ آؤٹ دونوں میں نظر آئیں گی
+      const topMonitors = rankedMonitors.filter(m => m.totalPoints > 0).slice(0, 3);
+
+      const winnerSectionHtml = topMonitors.length === 0
+        ? ''
+        : `<div class="winner-box">
+            ${topMonitors.map((mon, idx) => `
+              <div class="winner-item">
+                <div class="winner-left-group">
+                  <span class="winner-pos-stylish pos-${idx + 1}">${getStylishOrdinalHtml(idx)}</span>
+                  <div class="winner-name-side">${mon.name}</div>
+                </div>
+                <div class="winner-pts-bare sharp-gold-shine">${mon.totalPoints}</div>
+              </div>
+            `).join('')}
+          </div>`;
+
+      // نگران بچے (بچے) اور ان کو دیئے گئے بچے (بچوں کے بچے) — لاگ آؤٹ میں بھی سب نظر آئیں گے، صرف بٹن چھپے ہوں گے
+      const monitorsHtml = rankedMonitors.length === 0
+        ? `<div class="empty-text">${admin ? 'اس کلاس میں ابھی کوئی نگران بچہ نہیں۔ اوپر "+ نگران بچہ" دبائیں۔' : 'ابھی کوئی اندراج موجود نہیں۔'}</div>`
+        : rankedMonitors.map((mon, idx) => {
+            const isWinner = idx === 0 && mon.totalPoints > 0;
+
+            const studentsHtml = mon.students.length === 0
+              ? `<div class="empty-text" style="padding:4px; font-size:1.1rem;">${admin ? 'ابھی کوئی بچہ نہیں دیا گیا۔ "+ بچہ دیں" دبائیں۔' : 'کوئی بچہ درج نہیں۔'}</div>`
+              : mon.students.map(st => {
+                  const pts = cleanNum(st.points || 0);
+                  return `
+                    <div class="student-row">
+                      <div class="student-info-col">
+                        <div class="student-name">${st.name}</div>
+                        ${admin ? `
+                          <div class="student-btns-row">
+                            <button type="button" class="pts-btn" onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')">+ نمبر</button>
+                            <button type="button" class="btn btn-icon" onclick="renameStudent('${cls.id}', '${mon.id}', '${st.id}')">✏️</button>
+                            <button type="button" class="btn btn-del" onclick="deleteStudent('${cls.id}', '${mon.id}', '${st.id}')">🗑️</button>
+                          </div>
+                        ` : ''}
+                      </div>
+                      <div class="student-score-bare score-num ${admin ? 'editable' : ''}" ${admin ? `onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')"` : ''}>${pts}</div>
+                    </div>
+                  `;
+                }).join('');
+
+            return `
+              <div class="monitor-card ${isWinner ? 'top-monitor' : ''}">
+                <div class="monitor-top">
+                  <div class="monitor-name-area">
+                    <span class="monitor-serial-num score-num">${idx + 1}</span>
+                    <span class="monitor-name">${mon.name}</span>
+                    <span class="monitor-total-bare score-num">${mon.totalPoints}</span>
+                  </div>
+                  ${admin ? `
+                    <div style="display:flex; gap:5px; align-items:center;">
+                      <button type="button" class="btn btn-gold" style="padding:2px 10px; font-size:1.05rem;" onclick="openAddStudent('${cls.id}', '${mon.id}')">+ بچہ دیں</button>
+                      <button type="button" class="btn btn-icon" onclick="renameMonitor('${cls.id}', '${mon.id}')">✏️</button>
+                      <button type="button" class="btn btn-del" onclick="deleteMonitor('${cls.id}', '${mon.id}')">🗑️</button>
+                    </div>
+                  ` : ''}
+                </div>
+                <div class="student-list">
+                  ${studentsHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      return `
+        <div class="class-card">
+          <div class="class-header">
+            <div class="class-title">📚 ${cls.name}</div>
+            ${admin ? `
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button type="button" class="btn btn-gold" style="padding:2px 11px; font-size:1.08rem;" onclick="openAddMonitor('${cls.id}')">+ نگران بچہ</button>
+                <button type="button" class="btn btn-icon" onclick="renameClass('${cls.id}')">✏️</button>
+                <button type="button" class="btn btn-del" onclick="deleteClass('${cls.id}')">🗑️</button>
+              </div>
+            ` : ''}
+          </div>
+
+          ${winnerSectionHtml}
+          ${monitorsHtml}
+        </div>
+      `;
+    }).join('');
+
+    renderFooter();
+  }
+
+  async function initApp() {
+    loadLocalCache();
+    render();
+
+    if (sb) {
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        render();
+      });
+
+      await fetchCloudData();
+
+      sb.channel('masjid-board-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, () => {
+          fetchCloudData();
+        })
+        .subscribe();
+
+      setInterval(fetchCloudData, 15000);
+    }
+  }
+
+  initApp();
 </script>
 </body>
 </html>
