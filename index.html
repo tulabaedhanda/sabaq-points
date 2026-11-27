@@ -745,15 +745,22 @@
   const TABLE_NAME = 'masjid_sabaq_board';
   const ROW_ID = 'main';
 
+  // الگ storageKey تاکہ پرانے حاضری رجسٹر کا لاگ ان سیشن یہاں خودکار لاگ ان نہ ہو
   const sb = (window.supabase && SUPABASE_URL.startsWith('https://'))
-    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          storageKey: 'masjid_sabaq_separate_auth_v1',
+          persistSession: true,
+          autoRefreshToken: true
+        }
+      })
     : null;
 
   let currentUser = null;
   let syncStatusText = '';
 
   function isAdmin() {
-    if (!sb) return true;
+    if (!sb) return false;
     return Boolean(
       currentUser &&
       currentUser.email &&
@@ -890,7 +897,7 @@
 
       if (error) {
         syncStatusText = 'محفوظ کرنے میں خرابی!';
-        alert('ریکارڈ لائیو محفوظ نہیں ہو سکا۔ پہلے Supabase میں SQL کوڈ چلائیں۔');
+        alert('ریکارڈ لائیو محفوظ نہیں ہو سکا۔');
       } else {
         syncStatusText = 'لائیو محفوظ ہو گیا ✓';
       }
@@ -1246,11 +1253,6 @@
 
   function renderFooter() {
     const footer = document.getElementById('adminFooter');
-    if (!sb) {
-      footer.innerHTML = `<span class="sync-badge">آف لائن موڈ</span>`;
-      return;
-    }
-
     if (isAdmin()) {
       footer.innerHTML = `
         ${syncStatusText ? `<span class="sync-badge">${syncStatusText}</span>` : ''}
@@ -1313,7 +1315,6 @@
         }))
         .sort((a, b) => b.totalPoints - a.totalPoints);
 
-      // پوزیشنز (1st, 2nd, 3rd اور ان کے پوائنٹس) — لاگ ان اور لاگ آؤٹ دونوں میں نظر آئیں گی
       const topMonitors = rankedMonitors.filter(m => m.totalPoints > 0).slice(0, 3);
 
       const winnerSectionHtml = topMonitors.length === 0
@@ -1330,7 +1331,6 @@
             `).join('')}
           </div>`;
 
-      // نگران بچے (بچے) اور ان کو دیئے گئے بچے (بچوں کے بچے) — لاگ آؤٹ میں بھی سب نظر آئیں گے، صرف بٹن چھپے ہوں گے
       const monitorsHtml = rankedMonitors.length === 0
         ? `<div class="empty-text">${admin ? 'اس کلاس میں ابھی کوئی نگران بچہ نہیں۔ اوپر "+ نگران بچہ" دبائیں۔' : 'ابھی کوئی اندراج موجود نہیں۔'}</div>`
         : rankedMonitors.map((mon, idx) => {
@@ -1409,6 +1409,7 @@
     if (sb) {
       const { data } = await sb.auth.getSession();
       currentUser = data?.session?.user || null;
+      render();
 
       sb.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
