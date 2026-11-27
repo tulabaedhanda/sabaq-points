@@ -13,7 +13,7 @@
            local('Jameel Noori Nastaleeq');
       font-weight: normal;
       font-style: normal;
-      font-display: swap;
+      font-display: block;
     }
 
     * {
@@ -22,6 +22,51 @@
       padding: 0;
       font-family: 'JameelNoori', 'Noto Nastaliq Urdu', Tahoma, sans-serif;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ہلکا دھندلا لوڈنگ اسکرین (جب تک جمیل نوری فونٹ لوڈ ہو) */
+    .font-loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(22, 6, 44, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 9999;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .font-loader-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-spinner {
+      width: 52px;
+      height: 52px;
+      border: 4px solid rgba(255, 215, 0, 0.25);
+      border-top-color: #ffd700;
+      border-right-color: #00f2fe;
+      border-radius: 50%;
+      animation: loaderSpin 0.85s linear infinite;
+    }
+
+    .loader-text {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      color: #ffe57f;
+      direction: ltr;
+    }
+
+    @keyframes loaderSpin {
+      to { transform: rotate(360deg); }
     }
 
     .score-num {
@@ -79,7 +124,7 @@
       margin: 0 auto;
     }
 
-    /* اسکرین پر محفوظ ہونے کا واضح میسج (Toast) */
+    /* اسکرین پر محفوظ ہونے کا واضح میسج */
     .toast-banner {
       position: fixed;
       top: 14px;
@@ -169,31 +214,43 @@
       display: block;
     }
 
-    /* مہینے کا حساب بار */
-    .month-bar {
-      background: rgba(18, 5, 40, 0.72);
-      border: 1.5px solid rgba(255, 215, 0, 0.5);
-      border-radius: 16px;
-      padding: 7px 11px;
-      margin-bottom: 11px;
+    /* مہینے اور سال کی بڑی سرخی اور پچھلے مہینے دیکھنے کا سلیکٹر */
+    .month-hero-card {
+      background: linear-gradient(135deg, rgba(24, 6, 48, 0.88), rgba(66, 14, 102, 0.88));
+      border: 2px solid rgba(255, 215, 0, 0.65);
+      border-radius: 18px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .month-big-title {
+      font-size: 2.4rem;
+      font-weight: bold;
+      line-height: 1.65;
+      color: #ffd700;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+    .month-sub-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
     }
 
     .month-select {
-      flex: 1;
-      min-width: 150px;
-      min-height: 44px;
+      width: 100%;
+      max-width: 260px;
+      min-height: 42px;
       padding: 2px 12px;
-      font-size: 1.3rem;
-      line-height: 1.85;
+      font-size: 1.22rem;
+      line-height: 1.8;
       border-radius: 12px;
       border: 1.5px solid #00f2fe;
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffd200;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       font-weight: bold;
       outline: none;
       cursor: pointer;
@@ -222,7 +279,7 @@
 
     .btn:active { transform: scale(0.96); }
 
-    /* ایڈمن ایکشن بٹن (کلاس شامل کریں + ڈیٹا آن لائن بھیجیں) */
+    /* ایڈمن ایکشن بٹن: کلاس شامل کریں + آن لائن بھیجیں + پرنٹ */
     .admin-top-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -234,21 +291,32 @@
       width: 100%;
       background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
       color: #062114;
-      font-size: 1.24rem;
+      font-size: 1.22rem;
       font-weight: bold;
       border-radius: 14px;
-      padding: 6px 10px;
+      padding: 5px 10px;
     }
 
     .btn-sync-online {
       width: 100%;
       background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
       color: #ffffff;
-      font-size: 1.24rem;
+      font-size: 1.22rem;
       font-weight: bold;
       border-radius: 14px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-print {
+      grid-column: span 2;
+      width: 100%;
+      background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+      color: #240b36;
+      font-size: 1.28rem;
+      font-weight: bold;
+      border-radius: 14px;
+      padding: 5px 12px;
     }
 
     .btn-gold {
@@ -514,13 +582,8 @@
       flex-shrink: 0;
     }
 
-    .student-score-bare.editable {
-      cursor: pointer;
-    }
-
-    .student-score-bare.editable:active {
-      transform: scale(0.93);
-    }
+    .student-score-bare.editable { cursor: pointer; }
+    .student-score-bare.editable:active { transform: scale(0.93); }
 
     .empty-text {
       text-align: center;
@@ -724,28 +787,124 @@
     .kp-back { background: linear-gradient(135deg, #f7971e, #ffd200); color: #240b36; }
     .kp-clr  { background: linear-gradient(135deg, #cb2d3e, #ef473a); font-family: 'JameelNoori', Tahoma, sans-serif; font-size: 1.2rem; }
     .kp-save { grid-column: span 2; background: linear-gradient(135deg, #11998e, #38ef7d); color: #052216; font-family: 'JameelNoori', Tahoma, sans-serif; font-size: 1.4rem; }
+
+    /* پرنٹ (A4 / PDF) کے لیے صاف اور واضح ڈیزائن */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+      .font-loader-overlay,
+      .toast-banner,
+      .mosque-switcher,
+      .month-sub-row,
+      #adminTopBar,
+      .student-btns-row,
+      .btn,
+      .admin-footer,
+      .modal-overlay,
+      .keypad-overlay {
+        display: none !important;
+      }
+      .container { max-width: 100% !important; }
+      .banner-wrapper {
+        background: #ffffff !important;
+        border: 1.5px solid #000 !important;
+        box-shadow: none !important;
+        padding: 4px !important;
+      }
+      .month-hero-card {
+        background: #f3f4f6 !important;
+        border: 1.5px solid #000 !important;
+        box-shadow: none !important;
+      }
+      .month-big-title {
+        color: #000000 !important;
+        text-shadow: none !important;
+      }
+      .class-card {
+        background: #ffffff !important;
+        border: 1.5px solid #000 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .class-header {
+        background: #e5e7eb !important;
+        color: #000000 !important;
+        border-bottom: 1.5px solid #000 !important;
+      }
+      .winner-box {
+        background: #f9fafb !important;
+        border: 1.5px solid #000 !important;
+        box-shadow: none !important;
+      }
+      .winner-item {
+        background: #ffffff !important;
+        border: 1px solid #444 !important;
+      }
+      .winner-name-side,
+      .winner-pos-stylish,
+      .winner-pts-bare,
+      .sharp-gold-shine {
+        color: #000000 !important;
+        -webkit-text-fill-color: #000000 !important;
+        background: none !important;
+        text-shadow: none !important;
+      }
+      .monitor-card {
+        background: #ffffff !important;
+        border: 1px solid #333 !important;
+        box-shadow: none !important;
+      }
+      .monitor-top {
+        background: #f3f4f6 !important;
+        color: #000000 !important;
+        border-bottom: 1px solid #888 !important;
+      }
+      .monitor-serial-num {
+        background: #000000 !important;
+        color: #ffffff !important;
+      }
+      .student-row {
+        background: #ffffff !important;
+        border: 1px solid #ccc !important;
+        border-right: 3px solid #000 !important;
+      }
+      .student-name,
+      .student-score-bare {
+        color: #000000 !important;
+      }
+    }
   </style>
 </head>
 <body>
+
+<!-- ہلکا دھندلا لوڈنگ اسکرین (جب تک جمیل نوری نستعلیق لوڈ ہو) -->
+<div id="fontLoader" class="font-loader-overlay">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Loading...</div>
+</div>
 
 <!-- محفوظ ہونے کا واضح میسج -->
 <div id="toastBanner" class="toast-banner">✅ ڈیٹا آن لائن محفوظ ہو گیا ہے!</div>
 
 <div class="container">
-  <!-- دونوں مسجدوں کے بینر (رضوان مسجد پہلے) -->
+  <!-- دونوں مسجدوں کے بینر: رضوان مسجد دائیں طرف (پہلے) اور امام حسین مسجد بائیں طرف (دوسرے نمبر پر) -->
   <div class="banner-wrapper">
     <div class="active-banner-box" id="activeBannerBox"></div>
     <div class="mosque-switcher" id="mosqueSwitcher"></div>
   </div>
 
-  <!-- مہینے کا حساب بار -->
-  <div class="month-bar" id="monthBar"></div>
+  <!-- مہینے اور سال کا بڑا عنوان + پچھلے مہینے دیکھنے کا سلیکٹر -->
+  <div class="month-hero-card" id="monthHeroCard"></div>
 
   <!-- ایڈمن کنٹرولز (صرف لاگ ان ہونے پر نظر آئیں گے) -->
   <div id="adminTopBar" style="display:none;">
     <div class="admin-top-grid">
       <button type="button" class="btn btn-add-class" onclick="openAddClass()">+ کلاس شامل کریں</button>
       <button type="button" class="btn btn-sync-online" id="manualSyncBtn" onclick="manualPushOnline()">☁️ ڈیٹا آن لائن بھیجیں</button>
+      <button type="button" class="btn btn-print" onclick="printRecord()">🖨️ پرنٹ / PDF محفوظ کریں</button>
     </div>
   </div>
 
@@ -859,18 +1018,18 @@
   }
 
   // =========================================================
-  // 1. رضوان مسجد پہلے اور امام حسین مسجد دوسرے نمبر پر (نئے لنکس کے ساتھ)
+  // 1. رضوان مسجد دائیں طرف (پہلے) اور امام حسین مسجد بائیں طرف (دوسرے نمبر پر)
   // =========================================================
   const MOSQUES_CONFIG = [
     {
       id: 'mosque_2',
       label: 'رضوان مسجد',
-      driveId: '1hk9-Mbrl0Xc9Jg799XCt1XZFzG1fBw7A'
+      driveId: '18UcaX2RmQbMbZOMlNOFlxAO_ImmNGeDc'
     },
     {
       id: 'mosque_1',
       label: 'امام حسین مسجد',
-      driveId: '18UcaX2RmQbMbZOMlNOFlxAO_ImmNGeDc'
+      driveId: '1hk9-Mbrl0Xc9Jg799XCt1XZFzG1fBw7A'
     }
   ];
 
@@ -882,7 +1041,6 @@
     return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
   }
 
-  // کنفرمیشن میسج دکھانے کا فنکشن
   let toastTimer = null;
   function showToast(msg, isError = false) {
     const el = document.getElementById('toastBanner');
@@ -894,8 +1052,12 @@
     }, 3200);
   }
 
-  const STORAGE_KEY = 'masjid_nigrans_monthly_v1';
-  const OLD_STORAGE_KEY = 'masjid_nigrans_v1';
+  function printRecord() {
+    window.print();
+  }
+
+  const STORAGE_KEY = 'masjid_nigrans_monthly_v2';
+  const OLD_STORAGE_KEY = 'masjid_nigrans_monthly_v1';
 
   function cleanNum(num) {
     return Math.round((Number(num) + Number.EPSILON) * 1000) / 1000;
@@ -912,63 +1074,135 @@
     'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'
   ];
 
-  function getSuggestedNextMonthName(currentMonthName) {
-    if (currentMonthName) {
-      for (let i = 0; i < URDU_MONTHS.length; i++) {
-        if (currentMonthName.includes(URDU_MONTHS[i])) {
-          const yearMatch = currentMonthName.match(/\d{4}/);
-          let year = yearMatch ? parseInt(yearMatch[0], 10) : new Date().getFullYear();
-          const nextIdx = (i + 1) % 12;
-          if (nextIdx === 0) year += 1;
-          return `${URDU_MONTHS[nextIdx]} ${year}`;
+  function getCurrentCalendarMonth() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const mIdx = now.getMonth();
+    return {
+      id: `m_${year}_${mIdx + 1}`,
+      name: `${URDU_MONTHS[mIdx]} ${year}`
+    };
+  }
+
+  function cloneClassesWithZeroPoints(sourceClasses) {
+    if (!Array.isArray(sourceClasses)) return [];
+    const stamp = Date.now();
+    return sourceClasses.map((cls, ci) => ({
+      id: `c_${stamp}_${ci}_${Math.floor(Math.random() * 1000)}`,
+      name: cls.name,
+      monitors: (cls.monitors || []).map((mon, mi) => ({
+        id: `m_${stamp}_${ci}_${mi}_${Math.floor(Math.random() * 1000)}`,
+        name: mon.name,
+        students: (mon.students || []).map((st, si) => ({
+          id: `s_${stamp}_${ci}_${mi}_${si}_${Math.floor(Math.random() * 1000)}`,
+          name: st.name,
+          points: 0
+        }))
+      }))
+    }));
+  }
+
+  function monthHasAnyPoints(monthRec) {
+    if (!monthRec) return false;
+    for (const mKey of ['mosque_2', 'mosque_1']) {
+      const classes = monthRec[mKey];
+      if (!Array.isArray(classes)) continue;
+      for (const cls of classes) {
+        for (const mon of (cls.monitors || [])) {
+          for (const st of (mon.students || [])) {
+            if (cleanNum(st.points || 0) > 0) return true;
+          }
         }
       }
     }
-    const now = new Date();
-    return `${URDU_MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+    return false;
   }
 
-  const DEFAULT_MONTH_ID = 'm_2026_11';
-  const DEFAULT_MONTH_NAME = 'نومبر 2026';
+  // مہینے کا خودکار انتظام (اور پچھلے فالتو صفر مہینوں کی صفائی)
+  function ensureCurrentMonthReady(dataObj, forceSelectCurrent = false) {
+    const curr = getCurrentCalendarMonth();
+    let changed = false;
 
+    if (!Array.isArray(dataObj.months)) dataObj.months = [];
+    if (!dataObj.monthlyRecords) dataObj.monthlyRecords = {};
+
+    const seenNames = new Set();
+    const cleanedMonths = [];
+    for (const m of dataObj.months) {
+      if (seenNames.has(m.name)) {
+        changed = true;
+        continue;
+      }
+      // موجودہ مہینے کے علاوہ کوئی ایسا مہینہ جس میں 0 پوائنٹس ہوں (مثلاً غلطی سے بننے والے دسمبر)، اسے ہٹا دیں
+      if (m.id !== curr.id && !monthHasAnyPoints(dataObj.monthlyRecords[m.id])) {
+        delete dataObj.monthlyRecords[m.id];
+        changed = true;
+        continue;
+      }
+      seenNames.add(m.name);
+      cleanedMonths.push(m);
+    }
+    dataObj.months = cleanedMonths;
+
+    // اگر موجودہ مہینہ ابھی نہیں بنا (مثلاً نیا مہینہ شروع ہوا ہو) تو خود بخود بنائیں
+    const alreadyExists = dataObj.months.some(m => m.id === curr.id);
+    if (!alreadyExists) {
+      const latestMonth = dataObj.months.length > 0
+        ? dataObj.months[dataObj.months.length - 1]
+        : null;
+      const prevRec = latestMonth && dataObj.monthlyRecords[latestMonth.id]
+        ? dataObj.monthlyRecords[latestMonth.id]
+        : { mosque_2: [], mosque_1: [] };
+
+      dataObj.months.push({ id: curr.id, name: curr.name });
+      dataObj.monthlyRecords[curr.id] = {
+        mosque_2: cloneClassesWithZeroPoints(prevRec.mosque_2),
+        mosque_1: cloneClassesWithZeroPoints(prevRec.mosque_1)
+      };
+      changed = true;
+    }
+
+    if (forceSelectCurrent || !dataObj.months.some(m => m.id === dataObj.activeMonthId)) {
+      dataObj.activeMonthId = curr.id;
+    }
+
+    return changed;
+  }
+
+  const initialCurr = getCurrentCalendarMonth();
   let appData = {
     activeMosqueId: 'mosque_2',
-    activeMonthId: DEFAULT_MONTH_ID,
+    activeMonthId: initialCurr.id,
     months: [
-      { id: DEFAULT_MONTH_ID, name: DEFAULT_MONTH_NAME }
+      { id: initialCurr.id, name: initialCurr.name }
     ],
     monthlyRecords: {
-      [DEFAULT_MONTH_ID]: {
+      [initialCurr.id]: {
         mosque_2: [],
         mosque_1: []
       }
     }
   };
 
-  // پرانے بغیر مہینے والے ڈیٹا کو خود بخود نئے مہینے والے سسٹم میں منتقل کرنا
   function normalizeAppData(raw) {
     if (!raw || typeof raw !== 'object') return null;
 
+    let normalized = null;
     if (raw.monthlyRecords && Array.isArray(raw.months) && raw.months.length > 0) {
-      const validMonthId = raw.months.some(m => m.id === raw.activeMonthId)
-        ? raw.activeMonthId
-        : raw.months[raw.months.length - 1].id;
-
-      return {
+      normalized = {
         activeMosqueId: raw.activeMosqueId === 'mosque_1' ? 'mosque_1' : 'mosque_2',
-        activeMonthId: validMonthId,
-        months: raw.months,
-        monthlyRecords: raw.monthlyRecords
+        activeMonthId: raw.activeMonthId,
+        months: [...raw.months],
+        monthlyRecords: { ...raw.monthlyRecords }
       };
-    }
-
-    if (raw.records) {
-      return {
+    } else if (raw.records) {
+      const curr = getCurrentCalendarMonth();
+      normalized = {
         activeMosqueId: 'mosque_2',
-        activeMonthId: DEFAULT_MONTH_ID,
-        months: [{ id: DEFAULT_MONTH_ID, name: DEFAULT_MONTH_NAME }],
+        activeMonthId: curr.id,
+        months: [{ id: curr.id, name: curr.name }],
         monthlyRecords: {
-          [DEFAULT_MONTH_ID]: {
+          [curr.id]: {
             mosque_2: Array.isArray(raw.records.mosque_2) ? raw.records.mosque_2 : [],
             mosque_1: Array.isArray(raw.records.mosque_1) ? raw.records.mosque_1 : []
           }
@@ -976,7 +1210,10 @@
       };
     }
 
-    return null;
+    if (normalized) {
+      ensureCurrentMonthReady(normalized, false);
+    }
+    return normalized;
   }
 
   function loadLocalCache() {
@@ -985,6 +1222,7 @@
       if (saved) {
         const parsed = normalizeAppData(JSON.parse(saved));
         if (parsed) {
+          ensureCurrentMonthReady(parsed, true);
           appData = parsed;
         }
       }
@@ -1010,8 +1248,7 @@
     });
   }
 
-  // Supabase سے لائیو ریکارڈ لوڈ کرنا
-  async function fetchCloudData() {
+  async function fetchCloudData(isInitialLoad = false) {
     if (!sb) return;
     try {
       const { data, error } = await sb
@@ -1034,26 +1271,34 @@
           return;
         }
 
-        const keepMosque = appData.activeMosqueId || 'mosque_2';
-        const keepMonth = cloudNormalized.months.some(m => m.id === appData.activeMonthId)
-          ? appData.activeMonthId
-          : cloudNormalized.months[cloudNormalized.months.length - 1].id;
+        const autoUpdated = ensureCurrentMonthReady(cloudNormalized, isInitialLoad);
+        const keepMosque = isInitialLoad ? 'mosque_2' : (appData.activeMosqueId || 'mosque_2');
+        const curr = getCurrentCalendarMonth();
+
+        const targetMonth = isInitialLoad
+          ? curr.id
+          : (cloudNormalized.months.some(m => m.id === appData.activeMonthId)
+              ? appData.activeMonthId
+              : curr.id);
 
         appData = {
           activeMosqueId: keepMosque,
-          activeMonthId: keepMonth,
+          activeMonthId: targetMonth,
           months: cloudNormalized.months,
           monthlyRecords: cloudNormalized.monthlyRecords
         };
         saveLocalCache();
         render();
+
+        if (autoUpdated && isAdmin()) {
+          await saveData(false);
+        }
       }
     } catch (err) {
       console.error('Cloud fetch error:', err);
     }
   }
 
-  // Supabase پر ریکارڈ محفوظ کرنا
   async function saveData(showSuccessToast = true) {
     saveLocalCache();
     if (!sb || !isAdmin()) return;
@@ -1091,7 +1336,6 @@
     renderFooter();
   }
 
-  // دستی طور پر "ڈیٹا آن لائن بھیجیں" بٹن دبانے پر
   async function manualPushOnline() {
     if (!isAdmin()) return;
     const btn = document.getElementById('manualSyncBtn');
@@ -1122,75 +1366,14 @@
     render();
   }
 
-  // =========================================================
-  // 2. مہینے کا حساب (تبدیل کرنا، نیا مہینہ بنانا، نام بدلنا)
-  // =========================================================
   function switchMonth(monthId) {
     appData.activeMonthId = monthId;
     saveLocalCache();
     render();
   }
 
-  function cloneClassesWithZeroPoints(sourceClasses) {
-    if (!Array.isArray(sourceClasses)) return [];
-    const stamp = Date.now();
-    return sourceClasses.map((cls, ci) => ({
-      id: `c_${stamp}_${ci}_${Math.floor(Math.random() * 1000)}`,
-      name: cls.name,
-      monitors: (cls.monitors || []).map((mon, mi) => ({
-        id: `m_${stamp}_${ci}_${mi}_${Math.floor(Math.random() * 1000)}`,
-        name: mon.name,
-        students: (mon.students || []).map((st, si) => ({
-          id: `s_${stamp}_${ci}_${mi}_${si}_${Math.floor(Math.random() * 1000)}`,
-          name: st.name,
-          points: 0
-        }))
-      }))
-    }));
-  }
-
-  function openAddMonth() {
-    if (!isAdmin()) return;
-    const currentMonthObj = appData.months.find(m => m.id === appData.activeMonthId);
-    const suggested = getSuggestedNextMonthName(currentMonthObj?.name);
-
-    openModal({
-      title: 'نئے مہینے کا نام لکھیں',
-      placeholder: 'مثلاً: دسمبر 2026',
-      defaultValue: suggested,
-      onSave: (name) => {
-        const newMonthId = 'm_' + Date.now();
-        const prevRec = appData.monthlyRecords[appData.activeMonthId] || { mosque_2: [], mosque_1: [] };
-
-        appData.months.push({ id: newMonthId, name });
-        appData.monthlyRecords[newMonthId] = {
-          mosque_2: cloneClassesWithZeroPoints(prevRec.mosque_2),
-          mosque_1: cloneClassesWithZeroPoints(prevRec.mosque_1)
-        };
-        appData.activeMonthId = newMonthId;
-        saveData(true);
-        render();
-      }
-    });
-  }
-
-  function renameCurrentMonth() {
-    if (!isAdmin()) return;
-    const monthObj = appData.months.find(m => m.id === appData.activeMonthId);
-    if (!monthObj) return;
-    openModal({
-      title: 'مہینے کا نام تبدیل کریں',
-      defaultValue: monthObj.name,
-      onSave: (name) => {
-        monthObj.name = name;
-        saveData(true);
-        render();
-      }
-    });
-  }
-
   // =========================================================
-  // 3. ایڈمن لاگ ان / لاگ آؤٹ
+  // 2. ایڈمن لاگ ان / لاگ آؤٹ
   // =========================================================
   function openLoginModal() {
     document.getElementById('loginError').style.display = 'none';
@@ -1234,7 +1417,7 @@
 
     currentUser = data.user;
     closeLoginModal();
-    await fetchCloudData();
+    await fetchCloudData(false);
     render();
   }
 
@@ -1247,7 +1430,7 @@
   }
 
   // =========================================================
-  // 4. نام درج کرنے والا ماڈل
+  // 3. نام درج کرنے والا ماڈل
   // =========================================================
   let modalCallback = null;
 
@@ -1276,7 +1459,7 @@
   }
 
   // =========================================================
-  // 5. کلاس، نگران بچہ، اور دیئے گئے بچے
+  // 4. کلاس، نگران بچہ، اور دیئے گئے بچے
   // =========================================================
   function openAddClass() {
     if (!isAdmin()) return;
@@ -1414,7 +1597,7 @@
   }
 
   // =========================================================
-  // 6. نیچے گنتی والا کی بورڈ
+  // 5. نیچے گنتی والا کی بورڈ
   // =========================================================
   let kpTarget = null;
   let kpMode = 'add';
@@ -1546,6 +1729,8 @@
   function render() {
     const admin = isAdmin();
     const activeMosque = MOSQUES_CONFIG.find(m => m.id === appData.activeMosqueId) || MOSQUES_CONFIG[0];
+    const activeMonthObj = appData.months.find(m => m.id === appData.activeMonthId)
+      || appData.months[appData.months.length - 1];
 
     // 1. فعال مسجد کا بڑا بینر
     document.getElementById('activeBannerBox').innerHTML = `
@@ -1557,7 +1742,7 @@
       />
     `;
 
-    // 2. دونوں مسجدوں کے بینر سوئچر (رضوان مسجد پہلے)
+    // 2. دونوں مسجدوں کے بینر سوئچر (رضوان مسجد دائیں طرف پہلے، امام حسین مسجد بائیں طرف دوسرے نمبر پر)
     document.getElementById('mosqueSwitcher').innerHTML = MOSQUES_CONFIG.map(m => `
       <button type="button" class="thumb-btn ${m.id === activeMosque.id ? 'active' : ''}" onclick="switchMosque('${m.id}')">
         <img
@@ -1568,21 +1753,22 @@
       </button>
     `).join('');
 
-    // 3. مہینے کا انتخاب اور نیا مہینہ بنانے کا آپشن
-    const monthBar = document.getElementById('monthBar');
-    monthBar.innerHTML = `
-      <select class="month-select" onchange="switchMonth(this.value)">
-        ${appData.months.map(m =>
-          `<option value="${m.id}" ${m.id === appData.activeMonthId ? 'selected' : ''}>📅 مہینہ: ${m.name}</option>`
-        ).join('')}
-      </select>
-      ${admin ? `
-        <button type="button" class="btn btn-gold" style="padding:2px 12px; font-size:1.1rem;" onclick="openAddMonth()">+ نیا مہینہ</button>
-        <button type="button" class="btn btn-icon" onclick="renameCurrentMonth()" title="مہینے کا نام بدلیں">✏️</button>
+    // 3. اوپر مہینے اور سال کا بڑا عنوان + پچھلا مہینہ دیکھنے کا سلیکٹر (بغیر کسی + نیا مہینہ بٹن کے)
+    const monthHeroCard = document.getElementById('monthHeroCard');
+    monthHeroCard.innerHTML = `
+      <div class="month-big-title">${activeMonthObj ? activeMonthObj.name : ''}</div>
+      ${appData.months.length > 1 ? `
+        <div class="month-sub-row">
+          <select class="month-select" onchange="switchMonth(this.value)">
+            ${[...appData.months].reverse().map(m =>
+              `<option value="${m.id}" ${m.id === appData.activeMonthId ? 'selected' : ''}>📅 ${m.name}</option>`
+            ).join('')}
+          </select>
+        </div>
       ` : ''}
     `;
 
-    // 4. ایڈمن بٹن صرف لاگ ان حالت میں دکھائیں
+    // 4. ایڈمن بٹن (بشمول پرنٹ بٹن) صرف لاگ ان حالت میں دکھائیں
     document.getElementById('adminTopBar').style.display = admin ? 'block' : 'none';
 
     // 5. کلاسز، پوزیشنز، نگران بچے اور ان کے بچے
@@ -1694,11 +1880,23 @@
     renderFooter();
   }
 
+  function hideFontLoader() {
+    const loader = document.getElementById('fontLoader');
+    if (loader) loader.classList.add('hidden');
+  }
+
   async function initApp() {
     loadLocalCache();
     render();
 
-    if (sb) {
+    const fontLoadPromise = (document.fonts && document.fonts.load)
+      ? document.fonts.load("20px 'JameelNoori'").then(() => document.fonts.ready)
+      : Promise.resolve();
+
+    const maxWaitTimeout = new Promise(resolve => setTimeout(resolve, 5000));
+
+    const cloudInitPromise = (async () => {
+      if (!sb) return;
       const { data } = await sb.auth.getSession();
       currentUser = data?.session?.user || null;
       render();
@@ -1708,16 +1906,22 @@
         render();
       });
 
-      await fetchCloudData();
+      await fetchCloudData(true);
 
       sb.channel('masjid-board-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, () => {
-          fetchCloudData();
+          fetchCloudData(false);
         })
         .subscribe();
 
-      setInterval(fetchCloudData, 15000);
-    }
+      setInterval(() => fetchCloudData(false), 10000);
+    })();
+
+    await Promise.race([
+      Promise.allSettled([fontLoadPromise, cloudInitPromise]),
+      maxWaitTimeout
+    ]);
+    hideFontLoader();
   }
 
   initApp();
