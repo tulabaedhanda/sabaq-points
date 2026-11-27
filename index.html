@@ -70,7 +70,7 @@
       background: linear-gradient(135deg, #1b0638 0%, #430d73 45%, #9b145a 85%, #d93b20 100%);
       background-attachment: fixed;
       color: #fff;
-      padding: 10px 10px 70px 10px;
+      padding: 10px 10px 80px 10px;
       line-height: 1.95;
     }
 
@@ -79,13 +79,41 @@
       margin: 0 auto;
     }
 
+    /* اسکرین پر محفوظ ہونے کا واضح میسج (Toast) */
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      background: linear-gradient(135deg, #00b09b 0%, #38ef7d 100%);
+      color: #042114;
+      font-size: 1.32rem;
+      font-weight: bold;
+      padding: 8px 22px;
+      border-radius: 30px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 2000;
+      white-space: nowrap;
+      transition: transform 0.25s ease;
+    }
+
+    .toast-banner.error {
+      background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+      color: #ffffff;
+    }
+
+    .toast-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
     /* مسجد بینر سیکشن */
     .banner-wrapper {
       background: rgba(255, 255, 255, 0.12);
       border: 2px solid rgba(255, 215, 0, 0.65);
       border-radius: 20px;
       padding: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
 
@@ -141,6 +169,41 @@
       display: block;
     }
 
+    /* مہینے کا حساب بار */
+    .month-bar {
+      background: rgba(18, 5, 40, 0.72);
+      border: 1.5px solid rgba(255, 215, 0, 0.5);
+      border-radius: 16px;
+      padding: 7px 11px;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-select {
+      flex: 1;
+      min-width: 150px;
+      min-height: 44px;
+      padding: 2px 12px;
+      font-size: 1.3rem;
+      line-height: 1.85;
+      border-radius: 12px;
+      border: 1.5px solid #00f2fe;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffd200;
+      font-weight: bold;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .month-select option {
+      background: #240842;
+      color: #fff;
+    }
+
     /* بنیادی بٹن */
     .btn {
       border: none;
@@ -159,14 +222,33 @@
 
     .btn:active { transform: scale(0.96); }
 
+    /* ایڈمن ایکشن بٹن (کلاس شامل کریں + ڈیٹا آن لائن بھیجیں) */
+    .admin-top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
     .btn-add-class {
       width: 100%;
       background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
       color: #062114;
-      font-size: 1.32rem;
+      font-size: 1.24rem;
       font-weight: bold;
-      margin-bottom: 14px;
-      border-radius: 15px;
+      border-radius: 14px;
+      padding: 6px 10px;
+    }
+
+    .btn-sync-online {
+      width: 100%;
+      background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+      color: #ffffff;
+      font-size: 1.24rem;
+      font-weight: bold;
+      border-radius: 14px;
+      padding: 6px 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
     }
 
     .btn-gold {
@@ -646,16 +728,25 @@
 </head>
 <body>
 
+<!-- محفوظ ہونے کا واضح میسج -->
+<div id="toastBanner" class="toast-banner">✅ ڈیٹا آن لائن محفوظ ہو گیا ہے!</div>
+
 <div class="container">
-  <!-- دونوں مسجدوں کے بینر -->
+  <!-- دونوں مسجدوں کے بینر (رضوان مسجد پہلے) -->
   <div class="banner-wrapper">
     <div class="active-banner-box" id="activeBannerBox"></div>
     <div class="mosque-switcher" id="mosqueSwitcher"></div>
   </div>
 
-  <!-- کلاس شامل کرنے کا بٹن (صرف لاگ ان ہونے پر نظر آئے گا) -->
+  <!-- مہینے کا حساب بار -->
+  <div class="month-bar" id="monthBar"></div>
+
+  <!-- ایڈمن کنٹرولز (صرف لاگ ان ہونے پر نظر آئیں گے) -->
   <div id="adminTopBar" style="display:none;">
-    <button type="button" class="btn btn-add-class" onclick="openAddClass()">+ کلاس شامل کریں</button>
+    <div class="admin-top-grid">
+      <button type="button" class="btn btn-add-class" onclick="openAddClass()">+ کلاس شامل کریں</button>
+      <button type="button" class="btn btn-sync-online" id="manualSyncBtn" onclick="manualPushOnline()">☁️ ڈیٹا آن لائن بھیجیں</button>
+    </div>
   </div>
 
   <!-- کلاسز، پوزیشنز، نگران بچے، اور ان کو دیئے گئے بچوں کی فہرست -->
@@ -745,7 +836,6 @@
   const TABLE_NAME = 'masjid_sabaq_board';
   const ROW_ID = 'main';
 
-  // الگ storageKey تاکہ پرانے حاضری رجسٹر کا لاگ ان سیشن یہاں خودکار لاگ ان نہ ہو
   const sb = (window.supabase && SUPABASE_URL.startsWith('https://'))
     ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         auth: {
@@ -768,16 +858,19 @@
     );
   }
 
+  // =========================================================
+  // 1. رضوان مسجد پہلے اور امام حسین مسجد دوسرے نمبر پر (نئے لنکس کے ساتھ)
+  // =========================================================
   const MOSQUES_CONFIG = [
     {
-      id: 'mosque_1',
-      label: 'مسجد 1',
-      driveId: '14gvvqSRfnYOuw3dRHC82f5aotvgxxXHe'
+      id: 'mosque_2',
+      label: 'رضوان مسجد',
+      driveId: '1hk9-Mbrl0Xc9Jg799XCt1XZFzG1fBw7A'
     },
     {
-      id: 'mosque_2',
-      label: 'مسجد 2',
-      driveId: '1Ko21kDbNI_XjjtV0MxVOGyDvnTEIvxgh'
+      id: 'mosque_1',
+      label: 'امام حسین مسجد',
+      driveId: '18UcaX2RmQbMbZOMlNOFlxAO_ImmNGeDc'
     }
   ];
 
@@ -789,7 +882,20 @@
     return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
   }
 
-  const STORAGE_KEY = 'masjid_nigrans_v1';
+  // کنفرمیشن میسج دکھانے کا فنکشن
+  let toastTimer = null;
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toastBanner');
+    el.textContent = msg;
+    el.className = 'toast-banner show' + (isError ? ' error' : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('show');
+    }, 3200);
+  }
+
+  const STORAGE_KEY = 'masjid_nigrans_monthly_v1';
+  const OLD_STORAGE_KEY = 'masjid_nigrans_v1';
 
   function cleanNum(num) {
     return Math.round((Number(num) + Number.EPSILON) * 1000) / 1000;
@@ -801,20 +907,84 @@
     return '3<sup>rd</sup>';
   }
 
+  const URDU_MONTHS = [
+    'جنوری', 'فروری', 'مارچ', 'اپریل', 'مئی', 'جون',
+    'جولائی', 'اگست', 'ستمبر', 'اکتوبر', 'نومبر', 'دسمبر'
+  ];
+
+  function getSuggestedNextMonthName(currentMonthName) {
+    if (currentMonthName) {
+      for (let i = 0; i < URDU_MONTHS.length; i++) {
+        if (currentMonthName.includes(URDU_MONTHS[i])) {
+          const yearMatch = currentMonthName.match(/\d{4}/);
+          let year = yearMatch ? parseInt(yearMatch[0], 10) : new Date().getFullYear();
+          const nextIdx = (i + 1) % 12;
+          if (nextIdx === 0) year += 1;
+          return `${URDU_MONTHS[nextIdx]} ${year}`;
+        }
+      }
+    }
+    const now = new Date();
+    return `${URDU_MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  }
+
+  const DEFAULT_MONTH_ID = 'm_2026_11';
+  const DEFAULT_MONTH_NAME = 'نومبر 2026';
+
   let appData = {
-    activeMosqueId: 'mosque_1',
-    records: {
-      mosque_1: [],
-      mosque_2: []
+    activeMosqueId: 'mosque_2',
+    activeMonthId: DEFAULT_MONTH_ID,
+    months: [
+      { id: DEFAULT_MONTH_ID, name: DEFAULT_MONTH_NAME }
+    ],
+    monthlyRecords: {
+      [DEFAULT_MONTH_ID]: {
+        mosque_2: [],
+        mosque_1: []
+      }
     }
   };
 
+  // پرانے بغیر مہینے والے ڈیٹا کو خود بخود نئے مہینے والے سسٹم میں منتقل کرنا
+  function normalizeAppData(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+
+    if (raw.monthlyRecords && Array.isArray(raw.months) && raw.months.length > 0) {
+      const validMonthId = raw.months.some(m => m.id === raw.activeMonthId)
+        ? raw.activeMonthId
+        : raw.months[raw.months.length - 1].id;
+
+      return {
+        activeMosqueId: raw.activeMosqueId === 'mosque_1' ? 'mosque_1' : 'mosque_2',
+        activeMonthId: validMonthId,
+        months: raw.months,
+        monthlyRecords: raw.monthlyRecords
+      };
+    }
+
+    if (raw.records) {
+      return {
+        activeMosqueId: 'mosque_2',
+        activeMonthId: DEFAULT_MONTH_ID,
+        months: [{ id: DEFAULT_MONTH_ID, name: DEFAULT_MONTH_NAME }],
+        monthlyRecords: {
+          [DEFAULT_MONTH_ID]: {
+            mosque_2: Array.isArray(raw.records.mosque_2) ? raw.records.mosque_2 : [],
+            mosque_1: Array.isArray(raw.records.mosque_1) ? raw.records.mosque_1 : []
+          }
+        }
+      };
+    }
+
+    return null;
+  }
+
   function loadLocalCache() {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(OLD_STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed && parsed.records) {
+        const parsed = normalizeAppData(JSON.parse(saved));
+        if (parsed) {
           appData = parsed;
         }
       }
@@ -831,11 +1001,13 @@
     }
   }
 
-  function hasAnyRecords(recordsObj) {
-    if (!recordsObj) return false;
-    const m1 = Array.isArray(recordsObj.mosque_1) ? recordsObj.mosque_1.length : 0;
-    const m2 = Array.isArray(recordsObj.mosque_2) ? recordsObj.mosque_2.length : 0;
-    return (m1 + m2) > 0;
+  function hasAnyData(dataObj) {
+    if (!dataObj || !dataObj.monthlyRecords) return false;
+    return Object.values(dataObj.monthlyRecords).some(mRec => {
+      const c1 = Array.isArray(mRec?.mosque_1) ? mRec.mosque_1.length : 0;
+      const c2 = Array.isArray(mRec?.mosque_2) ? mRec.mosque_2.length : 0;
+      return (c1 + c2) > 0;
+    });
   }
 
   // Supabase سے لائیو ریکارڈ لوڈ کرنا
@@ -848,24 +1020,30 @@
         .eq('id', ROW_ID)
         .single();
 
-      if (!error && data && data.data && data.data.records) {
-        const cloudHasData = hasAnyRecords(data.data.records);
-        const localHasData = hasAnyRecords(appData.records);
+      if (!error && data && data.data) {
+        const cloudNormalized = normalizeAppData(data.data);
+        if (!cloudNormalized) return;
 
-        if (!cloudHasData && localHasData) {
+        const cloudHas = hasAnyData(cloudNormalized);
+        const localHas = hasAnyData(appData);
+
+        if (!cloudHas && localHas) {
           if (isAdmin()) {
-            await saveData();
+            await saveData(false);
           }
           return;
         }
 
-        const currentSelected = appData.activeMosqueId || 'mosque_1';
+        const keepMosque = appData.activeMosqueId || 'mosque_2';
+        const keepMonth = cloudNormalized.months.some(m => m.id === appData.activeMonthId)
+          ? appData.activeMonthId
+          : cloudNormalized.months[cloudNormalized.months.length - 1].id;
+
         appData = {
-          activeMosqueId: currentSelected,
-          records: {
-            mosque_1: data.data.records.mosque_1 || [],
-            mosque_2: data.data.records.mosque_2 || []
-          }
+          activeMosqueId: keepMosque,
+          activeMonthId: keepMonth,
+          months: cloudNormalized.months,
+          monthlyRecords: cloudNormalized.monthlyRecords
         };
         saveLocalCache();
         render();
@@ -876,11 +1054,11 @@
   }
 
   // Supabase پر ریکارڈ محفوظ کرنا
-  async function saveData() {
+  async function saveData(showSuccessToast = true) {
     saveLocalCache();
     if (!sb || !isAdmin()) return;
 
-    syncStatusText = 'محفوظ ہو رہا ہے...';
+    syncStatusText = 'آن لائن بھیجا جا رہا ہے...';
     renderFooter();
 
     try {
@@ -890,28 +1068,52 @@
           id: ROW_ID,
           data: {
             activeMosqueId: appData.activeMosqueId,
-            records: appData.records
+            activeMonthId: appData.activeMonthId,
+            months: appData.months,
+            monthlyRecords: appData.monthlyRecords
           },
           updated_at: new Date().toISOString()
         });
 
       if (error) {
         syncStatusText = 'محفوظ کرنے میں خرابی!';
-        alert('ریکارڈ لائیو محفوظ نہیں ہو سکا۔');
+        showToast('❌ ڈیٹا محفوظ نہیں ہو سکا، دوبارہ کوشش کریں!', true);
       } else {
         syncStatusText = 'لائیو محفوظ ہو گیا ✓';
+        if (showSuccessToast) {
+          showToast('✅ ڈیٹا آن لائن محفوظ ہو گیا ہے!');
+        }
       }
     } catch (err) {
       syncStatusText = 'انٹرنیٹ خرابی!';
+      showToast('❌ انٹرنیٹ کنکشن چیک کریں!', true);
     }
     renderFooter();
   }
 
-  function getActiveClasses() {
-    if (!appData.records[appData.activeMosqueId]) {
-      appData.records[appData.activeMosqueId] = [];
+  // دستی طور پر "ڈیٹا آن لائن بھیجیں" بٹن دبانے پر
+  async function manualPushOnline() {
+    if (!isAdmin()) return;
+    const btn = document.getElementById('manualSyncBtn');
+    if (btn) {
+      btn.textContent = '⏳ بھیجا جا رہا ہے...';
+      btn.disabled = true;
     }
-    return appData.records[appData.activeMosqueId];
+    await saveData(true);
+    if (btn) {
+      btn.textContent = '☁️ ڈیٹا آن لائن بھیجیں';
+      btn.disabled = false;
+    }
+  }
+
+  function getActiveClasses() {
+    if (!appData.monthlyRecords[appData.activeMonthId]) {
+      appData.monthlyRecords[appData.activeMonthId] = { mosque_2: [], mosque_1: [] };
+    }
+    if (!appData.monthlyRecords[appData.activeMonthId][appData.activeMosqueId]) {
+      appData.monthlyRecords[appData.activeMonthId][appData.activeMosqueId] = [];
+    }
+    return appData.monthlyRecords[appData.activeMonthId][appData.activeMosqueId];
   }
 
   function switchMosque(mosqueId) {
@@ -920,7 +1122,76 @@
     render();
   }
 
-  // ایڈمن لاگ ان / لاگ آؤٹ
+  // =========================================================
+  // 2. مہینے کا حساب (تبدیل کرنا، نیا مہینہ بنانا، نام بدلنا)
+  // =========================================================
+  function switchMonth(monthId) {
+    appData.activeMonthId = monthId;
+    saveLocalCache();
+    render();
+  }
+
+  function cloneClassesWithZeroPoints(sourceClasses) {
+    if (!Array.isArray(sourceClasses)) return [];
+    const stamp = Date.now();
+    return sourceClasses.map((cls, ci) => ({
+      id: `c_${stamp}_${ci}_${Math.floor(Math.random() * 1000)}`,
+      name: cls.name,
+      monitors: (cls.monitors || []).map((mon, mi) => ({
+        id: `m_${stamp}_${ci}_${mi}_${Math.floor(Math.random() * 1000)}`,
+        name: mon.name,
+        students: (mon.students || []).map((st, si) => ({
+          id: `s_${stamp}_${ci}_${mi}_${si}_${Math.floor(Math.random() * 1000)}`,
+          name: st.name,
+          points: 0
+        }))
+      }))
+    }));
+  }
+
+  function openAddMonth() {
+    if (!isAdmin()) return;
+    const currentMonthObj = appData.months.find(m => m.id === appData.activeMonthId);
+    const suggested = getSuggestedNextMonthName(currentMonthObj?.name);
+
+    openModal({
+      title: 'نئے مہینے کا نام لکھیں',
+      placeholder: 'مثلاً: دسمبر 2026',
+      defaultValue: suggested,
+      onSave: (name) => {
+        const newMonthId = 'm_' + Date.now();
+        const prevRec = appData.monthlyRecords[appData.activeMonthId] || { mosque_2: [], mosque_1: [] };
+
+        appData.months.push({ id: newMonthId, name });
+        appData.monthlyRecords[newMonthId] = {
+          mosque_2: cloneClassesWithZeroPoints(prevRec.mosque_2),
+          mosque_1: cloneClassesWithZeroPoints(prevRec.mosque_1)
+        };
+        appData.activeMonthId = newMonthId;
+        saveData(true);
+        render();
+      }
+    });
+  }
+
+  function renameCurrentMonth() {
+    if (!isAdmin()) return;
+    const monthObj = appData.months.find(m => m.id === appData.activeMonthId);
+    if (!monthObj) return;
+    openModal({
+      title: 'مہینے کا نام تبدیل کریں',
+      defaultValue: monthObj.name,
+      onSave: (name) => {
+        monthObj.name = name;
+        saveData(true);
+        render();
+      }
+    });
+  }
+
+  // =========================================================
+  // 3. ایڈمن لاگ ان / لاگ آؤٹ
+  // =========================================================
   function openLoginModal() {
     document.getElementById('loginError').style.display = 'none';
     document.getElementById('loginPassword').value = '';
@@ -975,7 +1246,9 @@
     render();
   }
 
-  // نام درج کرنے والا ماڈل
+  // =========================================================
+  // 4. نام درج کرنے والا ماڈل
+  // =========================================================
   let modalCallback = null;
 
   function openModal({ title, placeholder = '', defaultValue = '', onSave }) {
@@ -1002,7 +1275,9 @@
     if (cb && val) cb(val);
   }
 
-  // کلاس، نگران بچہ، اور دیئے گئے بچے
+  // =========================================================
+  // 5. کلاس، نگران بچہ، اور دیئے گئے بچے
+  // =========================================================
   function openAddClass() {
     if (!isAdmin()) return;
     const classes = getActiveClasses();
@@ -1015,7 +1290,7 @@
           name,
           monitors: []
         });
-        saveData();
+        saveData(true);
         render();
       }
     });
@@ -1030,7 +1305,7 @@
       defaultValue: cls.name,
       onSave: (name) => {
         cls.name = name;
-        saveData();
+        saveData(true);
         render();
       }
     });
@@ -1039,8 +1314,9 @@
   function deleteClass(classId) {
     if (!isAdmin()) return;
     if (!confirm('کیا آپ اس کلاس کو حذف کرنا چاہتے ہیں؟')) return;
-    appData.records[appData.activeMosqueId] = getActiveClasses().filter(c => c.id !== classId);
-    saveData();
+    appData.monthlyRecords[appData.activeMonthId][appData.activeMosqueId] =
+      getActiveClasses().filter(c => c.id !== classId);
+    saveData(true);
     render();
   }
 
@@ -1057,7 +1333,7 @@
           name,
           students: []
         });
-        saveData();
+        saveData(true);
         render();
       }
     });
@@ -1073,7 +1349,7 @@
       defaultValue: mon.name,
       onSave: (name) => {
         mon.name = name;
-        saveData();
+        saveData(true);
         render();
       }
     });
@@ -1085,7 +1361,7 @@
     if (!cls) return;
     if (!confirm('کیا آپ اس نگران بچے اور اس کے گروپ کو حذف کرنا چاہتے ہیں؟')) return;
     cls.monitors = cls.monitors.filter(m => m.id !== monitorId);
-    saveData();
+    saveData(true);
     render();
   }
 
@@ -1103,7 +1379,7 @@
           name,
           points: 0
         });
-        saveData();
+        saveData(true);
         render();
       }
     });
@@ -1120,7 +1396,7 @@
       defaultValue: st.name,
       onSave: (name) => {
         st.name = name;
-        saveData();
+        saveData(true);
         render();
       }
     });
@@ -1133,11 +1409,13 @@
     if (!mon) return;
     if (!confirm('کیا آپ اس بچے کو نکالنا چاہتے ہیں؟')) return;
     mon.students = mon.students.filter(s => s.id !== studentId);
-    saveData();
+    saveData(true);
     render();
   }
 
-  // نیچے گنتی والا کی بورڈ
+  // =========================================================
+  // 6. نیچے گنتی والا کی بورڈ
+  // =========================================================
   let kpTarget = null;
   let kpMode = 'add';
   let kpTokens = [''];
@@ -1240,7 +1518,7 @@
       ? cleanNum((st.points || 0) + entered)
       : Math.max(0, cleanNum((st.points || 0) - entered));
 
-    saveData();
+    saveData(true);
     closeKeypad();
     render();
   }
@@ -1279,7 +1557,7 @@
       />
     `;
 
-    // 2. دونوں مسجدوں کے بینر سوئچر
+    // 2. دونوں مسجدوں کے بینر سوئچر (رضوان مسجد پہلے)
     document.getElementById('mosqueSwitcher').innerHTML = MOSQUES_CONFIG.map(m => `
       <button type="button" class="thumb-btn ${m.id === activeMosque.id ? 'active' : ''}" onclick="switchMosque('${m.id}')">
         <img
@@ -1290,17 +1568,31 @@
       </button>
     `).join('');
 
-    // 3. کلاس شامل کرنے والا بٹن صرف لاگ ان حالت میں دکھائیں
+    // 3. مہینے کا انتخاب اور نیا مہینہ بنانے کا آپشن
+    const monthBar = document.getElementById('monthBar');
+    monthBar.innerHTML = `
+      <select class="month-select" onchange="switchMonth(this.value)">
+        ${appData.months.map(m =>
+          `<option value="${m.id}" ${m.id === appData.activeMonthId ? 'selected' : ''}>📅 مہینہ: ${m.name}</option>`
+        ).join('')}
+      </select>
+      ${admin ? `
+        <button type="button" class="btn btn-gold" style="padding:2px 12px; font-size:1.1rem;" onclick="openAddMonth()">+ نیا مہینہ</button>
+        <button type="button" class="btn btn-icon" onclick="renameCurrentMonth()" title="مہینے کا نام بدلیں">✏️</button>
+      ` : ''}
+    `;
+
+    // 4. ایڈمن بٹن صرف لاگ ان حالت میں دکھائیں
     document.getElementById('adminTopBar').style.display = admin ? 'block' : 'none';
 
-    // 4. کلاسز، پوزیشنز، نگران بچے اور ان کے بچے
+    // 5. کلاسز، پوزیشنز، نگران بچے اور ان کے بچے
     const classes = getActiveClasses();
     const classesArea = document.getElementById('classesArea');
 
     if (classes.length === 0) {
       classesArea.innerHTML = `
         <div class="class-card">
-          <div class="empty-text">${admin ? 'ابھی کوئی کلاس شامل نہیں کی گئی۔ اوپر <strong>"+ کلاس شامل کریں"</strong> دبا کر پہلی کلاس بنائیں۔' : 'ابھی ریکارڈ درج نہیں ہوا۔'}</div>
+          <div class="empty-text">${admin ? 'اس مہینے میں ابھی کوئی کلاس نہیں۔ اوپر <strong>"+ کلاس شامل کریں"</strong> دبا کر پہلی کلاس بنائیں۔' : 'ابھی ریکارڈ درج نہیں ہوا۔'}</div>
         </div>
       `;
       renderFooter();
