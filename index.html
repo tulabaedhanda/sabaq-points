@@ -1007,6 +1007,10 @@
 
   let currentUser = null;
   let syncStatusText = '';
+  let isSavingCloud = false;
+  let pendingCloudSave = false;
+  let pendingShowSuccessToast = false;
+  let localMutationVersion = 0;
 
   function isAdmin() {
     if (!sb) return false;
@@ -1250,12 +1254,20 @@
 
   async function fetchCloudData(isInitialLoad = false) {
     if (!sb) return;
+    if (!isInitialLoad && (isSavingCloud || pendingCloudSave || localMutationVersion > 0)) {
+      return;
+    }
+    const versionAtStart = localMutationVersion;
     try {
       const { data, error } = await sb
         .from(TABLE_NAME)
         .select('data')
         .eq('id', ROW_ID)
         .single();
+
+      if (!isInitialLoad && (isSavingCloud || pendingCloudSave || localMutationVersion !== versionAtStart)) {
+        return;
+      }
 
       if (!error && data && data.data) {
         const cloudNormalized = normalizeAppData(data.data);
@@ -1281,6 +1293,10 @@
               ? appData.activeMonthId
               : curr.id);
 
+        if (!isInitialLoad && (isSavingCloud || pendingCloudSave || localMutationVersion !== versionAtStart)) {
+          return;
+        }
+
         appData = {
           activeMosqueId: keepMosque,
           activeMonthId: targetMonth,
@@ -1300,23 +1316,38 @@
   }
 
   async function saveData(showSuccessToast = true) {
+    localMutationVersion++;
     saveLocalCache();
     if (!sb || !isAdmin()) return;
 
+    if (showSuccessToast) {
+      pendingShowSuccessToast = true;
+    }
+
+    if (isSavingCloud) {
+      pendingCloudSave = true;
+      return;
+    }
+
+    isSavingCloud = true;
+    pendingCloudSave = false;
     syncStatusText = 'آن لائن بھیجا جا رہا ہے...';
     renderFooter();
 
     try {
+      const snapshotToPush = {
+        activeMosqueId: appData.activeMosqueId,
+        activeMonthId: appData.activeMonthId,
+        months: JSON.parse(JSON.stringify(appData.months)),
+        monthlyRecords: JSON.parse(JSON.stringify(appData.monthlyRecords))
+      };
+      const pushedVersion = localMutationVersion;
+
       const { error } = await sb
         .from(TABLE_NAME)
         .upsert({
           id: ROW_ID,
-          data: {
-            activeMosqueId: appData.activeMosqueId,
-            activeMonthId: appData.activeMonthId,
-            months: appData.months,
-            monthlyRecords: appData.monthlyRecords
-          },
+          data: snapshotToPush,
           updated_at: new Date().toISOString()
         });
 
@@ -1324,16 +1355,28 @@
         syncStatusText = 'محفوظ کرنے میں خرابی!';
         showToast('❌ ڈیٹا محفوظ نہیں ہو سکا، دوبارہ کوشش کریں!', true);
       } else {
+        if (!pendingCloudSave && localMutationVersion === pushedVersion) {
+          localMutationVersion = 0;
+        }
         syncStatusText = 'لائیو محفوظ ہو گیا ✓';
-        if (showSuccessToast) {
+        if (pendingShowSuccessToast && !pendingCloudSave) {
+          pendingShowSuccessToast = false;
           showToast('✅ ڈیٹا آن لائن محفوظ ہو گیا ہے!');
         }
       }
     } catch (err) {
       syncStatusText = 'انٹرنیٹ خرابی!';
       showToast('❌ انٹرنیٹ کنکشن چیک کریں!', true);
+    } finally {
+      isSavingCloud = false;
+      renderFooter();
+      if (pendingCloudSave) {
+        const shouldToast = pendingShowSuccessToast;
+        pendingShowSuccessToast = false;
+        pendingCloudSave = false;
+        await saveData(shouldToast);
+      }
     }
-    renderFooter();
   }
 
   async function manualPushOnline() {
@@ -1468,13 +1511,13 @@
       title: 'کلاس کا نام لکھیں',
       placeholder: `مثلاً: کلاس ${classes.length + 1}`,
       onSave: (name) => {
-        classes.push({
-          id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        getActiveClasses().push({
+          id: 'c_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
           name,
           monitors: []
         });
-        saveData(true);
         render();
+        saveData(true);
       }
     });
   }
@@ -1488,8 +1531,8 @@
       defaultValue: cls.name,
       onSave: (name) => {
         cls.name = name;
-        saveData(true);
         render();
+        saveData(true);
       }
     });
   }
@@ -1499,8 +1542,8 @@
     if (!confirm('کیا آپ اس کلاس کو حذف کرنا چاہتے ہیں؟')) return;
     appData.monthlyRecords[appData.activeMonthId][appData.activeMosqueId] =
       getActiveClasses().filter(c => c.id !== classId);
-    saveData(true);
     render();
+    saveData(true);
   }
 
   function openAddMonitor(classId) {
@@ -1511,13 +1554,15 @@
       title: `${cls.name} میں نگران بچے کا نام`,
       placeholder: 'نگران بچے کا نام لکھیں...',
       onSave: (name) => {
-        cls.monitors.push({
-          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        const targetCls = getActiveClasses().find(c => c.id === classId);
+        if (!targetCls) return;
+        targetCls.monitors.push({
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
           name,
           students: []
         });
-        saveData(true);
         render();
+        saveData(true);
       }
     });
   }
@@ -1532,8 +1577,8 @@
       defaultValue: mon.name,
       onSave: (name) => {
         mon.name = name;
-        saveData(true);
         render();
+        saveData(true);
       }
     });
   }
@@ -1544,8 +1589,8 @@
     if (!cls) return;
     if (!confirm('کیا آپ اس نگران بچے اور اس کے گروپ کو حذف کرنا چاہتے ہیں؟')) return;
     cls.monitors = cls.monitors.filter(m => m.id !== monitorId);
-    saveData(true);
     render();
+    saveData(true);
   }
 
   function openAddStudent(classId, monitorId) {
@@ -1557,13 +1602,16 @@
       title: `${mon.name} کو دیا جانے والا بچہ`,
       placeholder: 'بچے کا نام لکھیں...',
       onSave: (name) => {
-        mon.students.push({
-          id: 's_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        const targetCls = getActiveClasses().find(c => c.id === classId);
+        const targetMon = targetCls?.monitors.find(m => m.id === monitorId);
+        if (!targetMon) return;
+        targetMon.students.push({
+          id: 's_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
           name,
           points: 0
         });
-        saveData(true);
         render();
+        saveData(true);
       }
     });
   }
@@ -1579,8 +1627,8 @@
       defaultValue: st.name,
       onSave: (name) => {
         st.name = name;
-        saveData(true);
         render();
+        saveData(true);
       }
     });
   }
@@ -1592,8 +1640,8 @@
     if (!mon) return;
     if (!confirm('کیا آپ اس بچے کو نکالنا چاہتے ہیں؟')) return;
     mon.students = mon.students.filter(s => s.id !== studentId);
-    saveData(true);
     render();
+    saveData(true);
   }
 
   // =========================================================
@@ -1701,9 +1749,9 @@
       ? cleanNum((st.points || 0) + entered)
       : Math.max(0, cleanNum((st.points || 0) - entered));
 
-    saveData(true);
     closeKeypad();
     render();
+    saveData(true);
   }
 
   function getMonitorTotal(monitor) {
