@@ -962,13 +962,34 @@
       background: rgba(0, 0, 0, 0.55);
       border: 2px solid #00f2fe;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       margin-bottom: 9px;
       min-height: 86px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kp-side-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       justify-content: center;
-      text-align: center;
+      gap: 2px;
+      text-align: right;
+      flex-shrink: 0;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .kp-side-info .kp-side-val {
+      font-size: 1.15rem;
+    }
+
+    .kp-side-info .kp-total-line {
+      color: #ffd200;
     }
 
     .kp-expr {
@@ -976,7 +997,8 @@
       font-weight: 900;
       color: #38ef7d;
       line-height: 1.05;
-      width: 100%;
+      text-align: left;
+      flex: 1;
       word-break: break-word;
     }
 
@@ -985,7 +1007,7 @@
     }
 
     .kp-expr.is-multi {
-      font-size: 2.2rem;
+      font-size: 2.1rem;
     }
 
     .kp-modes {
@@ -1301,6 +1323,10 @@
     </div>
 
     <div class="kp-display">
+      <div class="kp-side-info">
+        <div>پہلے: <strong id="kpBase" class="score-num kp-side-val">0</strong></div>
+        <div class="kp-total-line">ٹوٹل: <strong id="kpTotal" class="score-num kp-side-val">0</strong></div>
+      </div>
       <div class="kp-expr score-num" id="kpExpr">+ 0</div>
     </div>
 
@@ -2152,6 +2178,13 @@
   function updateKpScreen() {
     if (!kpTarget) return;
     const entered = getKpSum();
+    const nextTotal = kpMode === 'add'
+      ? cleanNum(kpTarget.base + entered)
+      : Math.max(0, cleanNum(kpTarget.base - entered));
+
+    document.getElementById('kpBase').textContent = kpTarget.base;
+    document.getElementById('kpTotal').textContent = nextTotal;
+
     const expr = kpTokens.map(t => (t === '' ? '0' : t)).join(' + ');
     const sign = kpMode === 'add' ? '+' : '-';
     const exprEl = document.getElementById('kpExpr');
