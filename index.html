@@ -962,24 +962,31 @@
       background: rgba(0, 0, 0, 0.55);
       border: 2px solid #00f2fe;
       border-radius: 14px;
-      padding: 8px 12px;
+      padding: 12px 14px;
       margin-bottom: 9px;
-    }
-
-    .kp-row {
+      min-height: 86px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 1.15rem;
+      justify-content: center;
+      text-align: center;
     }
 
     .kp-expr {
-      font-size: 2.35rem;
+      font-size: 3.65rem;
       font-weight: 900;
       color: #38ef7d;
-      line-height: 1.1;
+      line-height: 1.05;
+      width: 100%;
+      word-break: break-word;
     }
-    .kp-total { font-size: 1.85rem; color: #ffd200; }
+
+    .kp-expr.is-sub {
+      color: #ff6b6b;
+    }
+
+    .kp-expr.is-multi {
+      font-size: 2.2rem;
+    }
 
     .kp-modes {
       display: grid;
@@ -1294,14 +1301,7 @@
     </div>
 
     <div class="kp-display">
-      <div class="kp-row">
-        <span>پہلے: <strong id="kpBase" class="score-num" style="font-size:1.3rem;">0</strong></span>
-        <span class="kp-expr score-num" id="kpExpr">+ 0</span>
-      </div>
-      <div class="kp-row" style="border-top:1px dashed rgba(255,255,255,0.2); margin-top:4px; padding-top:4px;">
-        <span>نیا ٹوٹل:</span>
-        <span class="kp-total score-num" id="kpTotal">0</span>
-      </div>
+      <div class="kp-expr score-num" id="kpExpr">+ 0</div>
     </div>
 
     <div class="kp-modes">
@@ -2152,16 +2152,14 @@
   function updateKpScreen() {
     if (!kpTarget) return;
     const entered = getKpSum();
-    const nextTotal = kpMode === 'add'
-      ? cleanNum(kpTarget.base + entered)
-      : Math.max(0, cleanNum(kpTarget.base - entered));
-
-    document.getElementById('kpBase').textContent = kpTarget.base;
     const expr = kpTokens.map(t => (t === '' ? '0' : t)).join(' + ');
     const sign = kpMode === 'add' ? '+' : '-';
-    document.getElementById('kpExpr').textContent =
+    const exprEl = document.getElementById('kpExpr');
+    exprEl.textContent =
       kpTokens.length > 1 ? `${sign} (${expr} = ${entered})` : `${sign} ${expr}`;
-    document.getElementById('kpTotal').textContent = nextTotal;
+    exprEl.className = 'kp-expr score-num'
+      + (kpMode === 'sub' ? ' is-sub' : '')
+      + (kpTokens.length > 1 ? ' is-multi' : '');
 
     document.getElementById('btnModeAdd').className = 'kp-mode' + (kpMode === 'add' ? ' add-on' : '');
     document.getElementById('btnModeSub').className = 'kp-mode' + (kpMode === 'sub' ? ' sub-on' : '');
