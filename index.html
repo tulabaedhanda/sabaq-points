@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1b0638" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مسجد سبق" />
+  <link id="appManifestLink" rel="manifest" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <title>مسجد سبق اور ماہانہ نمبر</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -349,6 +356,29 @@
       border-radius: 9px;
     }
 
+    .move-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 1px 9px;
+      font-family: Arial, sans-serif !important;
+      font-size: 0.95rem;
+      font-weight: bold;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+
+    .move-btn:active {
+      transform: scale(0.92);
+    }
+
+    .move-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+      transform: none;
+    }
+
     /* کلاس کارڈ */
     .class-card {
       background: rgba(255, 255, 255, 0.09);
@@ -560,6 +590,11 @@
       border-right: 5px solid #ff3b3b;
     }
 
+    .student-row.is-hidden-preview {
+      opacity: 0.65;
+      border-right: 5px dashed #94a3b8;
+    }
+
     .student-info-col {
       display: flex;
       flex-direction: column;
@@ -618,7 +653,7 @@
       position: absolute;
       top: calc(100% + 4px);
       right: 0;
-      min-width: 148px;
+      min-width: 152px;
       background: linear-gradient(155deg, #240744, #480e63);
       border: 1.5px solid #ffd200;
       border-radius: 12px;
@@ -659,9 +694,9 @@
       color: #ff8a80;
     }
 
-    .dropdown-item.item-del {
-      background: rgba(239, 68, 68, 0.25);
-      color: #ffb3b3;
+    .dropdown-item.item-hide {
+      background: rgba(148, 163, 184, 0.2);
+      color: #e2e8f0;
     }
 
     .student-btns-row {
@@ -695,6 +730,21 @@
     .student-score-bare.editable { cursor: pointer; }
     .student-score-bare.editable:active { transform: scale(0.93); }
 
+    .hidden-toggle-bar {
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .hidden-toggle-btn {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      color: rgba(255, 255, 255, 0.85);
+      border-radius: 12px;
+      padding: 2px 14px;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
     .empty-text {
       text-align: center;
       padding: 10px;
@@ -721,6 +771,22 @@
       padding: 3px 16px;
       font-size: 1.08rem;
       cursor: pointer;
+    }
+
+    .install-app-btn {
+      background: linear-gradient(135deg, #ffd200 0%, #ff8c00 100%);
+      border: 1.5px solid #ffffff;
+      color: #1b0638;
+      font-weight: bold;
+      border-radius: 20px;
+      padding: 3px 16px;
+      font-size: 1.08rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .install-app-btn:active {
+      transform: scale(0.95);
     }
 
     .sync-badge {
@@ -912,6 +978,8 @@
       #adminTopBar,
       .student-menu-wrap,
       .student-btns-row,
+      .hidden-toggle-bar,
+      .is-hidden-preview,
       .btn,
       .admin-footer,
       .modal-overlay,
@@ -1112,6 +1180,104 @@
 </div>
 
 <script>
+  // =========================================================
+  // ایپ انسٹال (PWA Standalone) سیٹ اپ
+  // =========================================================
+  let deferredInstallPrompt = null;
+
+  function isStandaloneApp() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+
+  function setupInstallableApp() {
+    try {
+      const makeIcon = (size) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#1b0638');
+        grad.addColorStop(0.55, '#6b1270');
+        grad.addColorStop(1, '#d93b20');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = '#ffd700';
+        ctx.lineWidth = Math.max(4, size * 0.04);
+        ctx.strokeRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88);
+
+        ctx.fillStyle = '#ffd700';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `bold ${Math.round(size * 0.25)}px Tahoma, Arial, sans-serif`;
+        ctx.fillText('مسجد', size / 2, size * 0.39);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.round(size * 0.23)}px Tahoma, Arial, sans-serif`;
+        ctx.fillText('سبق', size / 2, size * 0.67);
+
+        return canvas.toDataURL('image/png');
+      };
+
+      const icon192 = makeIcon(192);
+      const icon512 = makeIcon(512);
+
+      const appleLink = document.getElementById('appleTouchIconLink');
+      if (appleLink) appleLink.href = icon192;
+
+      const manifestObj = {
+        name: 'مسجد سبق اور ماہانہ نمبر',
+        short_name: 'مسجد سبق',
+        start_url: window.location.href,
+        scope: './',
+        display: 'standalone',
+        background_color: '#1b0638',
+        theme_color: '#1b0638',
+        dir: 'rtl',
+        lang: 'ur',
+        icons: [
+          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+
+      const manifestLink = document.getElementById('appManifestLink');
+      if (manifestLink) {
+        manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      }
+    } catch (e) {
+      console.error('PWA setup error:', e);
+    }
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    renderFooter();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    showToast('✅ ایپ موبائل پر انسٹال ہو گئی ہے!');
+    renderFooter();
+  });
+
+  async function installAppNow() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+      }
+      renderFooter();
+    } else {
+      alert('ایپ انسٹال کرنے کے لیے:\n\n1. کروم (Chrome) کے اوپر کونے میں تین نقطوں (⋮) پر کلک کریں۔\n2. "Add to Home screen" یا "Install app" پر کلک کر کے Install دبا دیں۔');
+    }
+  }
+
+  setupInstallableApp();
+
   const SUPABASE_URL = 'https://fetygtmtqufoamyumjjy.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_wpRuG6Un5k4bDjLYEIjqng_yFUt79Q1';
   const ADMIN_EMAIL = 'tulabaedhanda@gmail.com';
@@ -1135,6 +1301,7 @@
   let pendingShowSuccessToast = false;
   let localMutationVersion = 0;
   let openStudentMenuId = null;
+  let showHiddenByMonitor = {};
 
   document.addEventListener('click', () => {
     if (openStudentMenuId !== null) {
@@ -1146,6 +1313,11 @@
   function toggleStudentMenu(e, studentId) {
     e.stopPropagation();
     openStudentMenuId = (openStudentMenuId === studentId) ? null : studentId;
+    render();
+  }
+
+  function toggleShowHiddenStudents(monitorId) {
+    showHiddenByMonitor[monitorId] = !showHiddenByMonitor[monitorId];
     render();
   }
 
@@ -1234,13 +1406,16 @@
       monitors: (cls.monitors || []).map((mon, mi) => ({
         id: `m_${stamp}_${ci}_${mi}_${Math.floor(Math.random() * 1000)}`,
         name: mon.name,
-        students: (mon.students || []).map((st, si) => ({
-          id: `s_${stamp}_${ci}_${mi}_${si}_${Math.floor(Math.random() * 1000)}`,
-          name: st.name,
-          points: 0,
-          isFormer: Boolean(st.isFormer),
-          isTemporary: Boolean(st.isTemporary)
-        }))
+        students: (mon.students || [])
+          .filter(st => !st.isFormer && !st.isHidden)
+          .map((st, si) => ({
+            id: `s_${stamp}_${ci}_${mi}_${si}_${Math.floor(Math.random() * 1000)}`,
+            name: st.name,
+            points: 0,
+            isFormer: false,
+            isTemporary: Boolean(st.isTemporary),
+            isHidden: false
+          }))
       }))
     }));
   }
@@ -1763,7 +1938,8 @@
           name,
           points: 0,
           isFormer: false,
-          isTemporary: false
+          isTemporary: false,
+          isHidden: false
         });
         render();
         saveData(true);
@@ -1813,14 +1989,39 @@
     saveData(true);
   }
 
-  function deleteStudent(classId, monitorId, studentId) {
+  function toggleHideStudent(classId, monitorId, studentId) {
     if (!isAdmin()) return;
     openStudentMenuId = null;
     const cls = getActiveClasses().find(c => c.id === classId);
     const mon = cls?.monitors.find(m => m.id === monitorId);
-    if (!mon) return;
-    if (!confirm('کیا آپ اس بچے کو نکالنا چاہتے ہیں؟')) return;
-    mon.students = mon.students.filter(s => s.id !== studentId);
+    const st = mon?.students.find(s => s.id === studentId);
+    if (!st) return;
+    st.isHidden = !st.isHidden;
+    render();
+    saveData(true);
+  }
+
+  function moveStudent(classId, monitorId, studentId, direction) {
+    if (!isAdmin()) return;
+    openStudentMenuId = null;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    if (!mon || !Array.isArray(mon.students)) return;
+
+    const activeList = mon.students.filter(s => !s.isFormer && !s.isHidden);
+    const formerList = mon.students.filter(s => s.isFormer && !s.isHidden);
+    const hiddenList = mon.students.filter(s => s.isHidden);
+
+    const idx = activeList.findIndex(s => s.id === studentId);
+    if (idx === -1) return;
+    const targetIdx = idx + direction;
+    if (targetIdx < 0 || targetIdx >= activeList.length) return;
+
+    const temp = activeList[idx];
+    activeList[idx] = activeList[targetIdx];
+    activeList[targetIdx] = temp;
+
+    mon.students = [...activeList, ...formerList, ...hiddenList];
     render();
     saveData(true);
   }
@@ -1943,13 +2144,19 @@
 
   function renderFooter() {
     const footer = document.getElementById('adminFooter');
+    const installBtnHtml = !isStandaloneApp()
+      ? `<button type="button" class="install-app-btn" onclick="installAppNow()">📲 ایپ انسٹال کریں</button>`
+      : '';
+
     if (isAdmin()) {
       footer.innerHTML = `
         ${syncStatusText ? `<span class="sync-badge">${syncStatusText}</span>` : ''}
+        ${installBtnHtml}
         <button type="button" class="admin-trigger-btn" onclick="handleAdminLogout()">🚪 لاگ آؤٹ</button>
       `;
     } else {
       footer.innerHTML = `
+        ${installBtnHtml}
         <button type="button" class="admin-trigger-btn" onclick="openLoginModal()">🔐 ایڈمن لاگ ان</button>
       `;
     }
@@ -2042,26 +2249,39 @@
         ? `<div class="empty-text">${admin ? 'اس کلاس میں ابھی کوئی نگران بچہ نہیں۔ اوپر "+ نگران بچہ" دبائیں۔' : 'ابھی کوئی اندراج موجود نہیں۔'}</div>`
         : rankedMonitors.map((mon, idx) => {
             const isWinner = idx === 0 && mon.totalPoints > 0;
+            const activeStudents = (mon.students || []).filter(s => !s.isFormer && !s.isHidden);
+            const formerStudents = (mon.students || []).filter(s => s.isFormer && !s.isHidden);
+            const hiddenStudents = (mon.students || []).filter(s => s.isHidden);
+            const showHiddenHere = admin && Boolean(showHiddenByMonitor[mon.id]);
+
             const orderedStudents = [
-              ...(mon.students || []).filter(s => !s.isFormer),
-              ...(mon.students || []).filter(s => s.isFormer)
+              ...activeStudents,
+              ...formerStudents,
+              ...(showHiddenHere ? hiddenStudents : [])
             ];
 
             const studentsHtml = orderedStudents.length === 0
               ? `<div class="empty-text" style="padding:4px; font-size:1.1rem;">${admin ? 'ابھی کوئی بچہ نہیں دیا گیا۔ "+ بچہ دیں" دبائیں۔' : 'کوئی بچہ درج نہیں۔'}</div>`
               : orderedStudents.map(st => {
                   const pts = cleanNum(st.points || 0);
+                  const isHidden = Boolean(st.isHidden);
                   const isFormer = Boolean(st.isFormer);
                   const isTemporary = !isFormer && Boolean(st.isTemporary);
-                  const isMenuOpen = admin && !isFormer && openStudentMenuId === st.id;
-                  const rowStateClass = isFormer ? 'is-former' : (isTemporary ? 'is-temporary' : '');
+                  const activeIdx = activeStudents.findIndex(s => s.id === st.id);
+                  const canMoveUp = activeIdx > 0;
+                  const canMoveDown = activeIdx !== -1 && activeIdx < activeStudents.length - 1;
+                  const isMenuOpen = admin && !isFormer && !isHidden && openStudentMenuId === st.id;
+                  const rowStateClass = [
+                    isFormer ? 'is-former' : (isTemporary ? 'is-temporary' : ''),
+                    isHidden ? 'is-hidden-preview' : ''
+                  ].filter(Boolean).join(' ');
 
                   return `
                     <div class="student-row ${rowStateClass}" ${isMenuOpen ? 'style="z-index: 50; position: relative;"' : ''}>
                       <div class="student-info-col">
                         <div class="student-name-row">
-                          <div class="student-name">${st.name}${isFormer ? ' (سابقہ)' : ''}</div>
-                          ${admin && !isFormer ? `
+                          <div class="student-name">${st.name}${isFormer ? ' (سابقہ)' : ''}${isHidden ? ' (ہائیڈ)' : ''}</div>
+                          ${admin && !isFormer && !isHidden ? `
                             <div class="student-menu-wrap" onclick="event.stopPropagation()">
                               <button type="button" class="dots-btn" onclick="toggleStudentMenu(event, '${st.id}')">⋮</button>
                               ${isMenuOpen ? `
@@ -2069,7 +2289,7 @@
                                   <button type="button" class="dropdown-item" onclick="renameStudent('${cls.id}', '${mon.id}', '${st.id}')">✏️ نام تبدیل</button>
                                   <button type="button" class="dropdown-item item-temp" onclick="toggleTemporaryStudent('${cls.id}', '${mon.id}', '${st.id}')">🟡 ${isTemporary ? 'عارضی ختم کریں' : 'عارضی'}</button>
                                   <button type="button" class="dropdown-item item-former" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">🔴 سابقہ</button>
-                                  <button type="button" class="dropdown-item item-del" onclick="deleteStudent('${cls.id}', '${mon.id}', '${st.id}')">🗑️ حذف کریں</button>
+                                  <button type="button" class="dropdown-item item-hide" onclick="toggleHideStudent('${cls.id}', '${mon.id}', '${st.id}')">🙈 ہائیڈ کریں</button>
                                 </div>
                               ` : ''}
                             </div>
@@ -2077,18 +2297,30 @@
                         </div>
                         ${admin ? `
                           <div class="student-btns-row">
-                            ${isFormer ? `
+                            ${isHidden ? `
+                              <button type="button" class="btn btn-restore" onclick="toggleHideStudent('${cls.id}', '${mon.id}', '${st.id}')">👁️ واپس لائیں</button>
+                            ` : isFormer ? `
                               <button type="button" class="btn btn-restore" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">♻️ ری سٹور</button>
                             ` : `
                               <button type="button" class="pts-btn" onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')">+ نمبر</button>
+                              <button type="button" class="move-btn" title="اوپر لے جائیں" ${!canMoveUp ? 'disabled' : ''} onclick="moveStudent('${cls.id}', '${mon.id}', '${st.id}', -1)">▲</button>
+                              <button type="button" class="move-btn" title="نیچے لے جائیں" ${!canMoveDown ? 'disabled' : ''} onclick="moveStudent('${cls.id}', '${mon.id}', '${st.id}', 1)">▼</button>
                             `}
                           </div>
                         ` : ''}
                       </div>
-                      <div class="student-score-bare score-num ${admin && !isFormer ? 'editable' : ''}" ${admin && !isFormer ? `onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')"` : ''}>${pts}</div>
+                      <div class="student-score-bare score-num ${admin && !isFormer && !isHidden ? 'editable' : ''}" ${admin && !isFormer && !isHidden ? `onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')"` : ''}>${pts}</div>
                     </div>
                   `;
                 }).join('');
+
+            const hiddenToggleHtml = (admin && hiddenStudents.length > 0)
+              ? `<div class="hidden-toggle-bar">
+                  <button type="button" class="hidden-toggle-btn" onclick="toggleShowHiddenStudents('${mon.id}')">
+                    ${showHiddenHere ? '🙈 ہائیڈ بچے چھپائیں' : `👁️ ہائیڈ کیے گئے بچے (${hiddenStudents.length})`}
+                  </button>
+                </div>`
+              : '';
 
             return `
               <div class="monitor-card ${isWinner ? 'top-monitor' : ''}">
@@ -2109,6 +2341,7 @@
                 <div class="student-list">
                   ${studentsHtml}
                 </div>
+                ${hiddenToggleHtml}
               </div>
             `;
           }).join('');
