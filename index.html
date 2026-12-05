@@ -340,6 +340,24 @@
       border-radius: 9px;
     }
 
+    .btn-former {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1px solid rgba(255, 90, 90, 0.65);
+      color: #ffb3b3;
+      padding: 2px 10px;
+      font-size: 1rem;
+      border-radius: 9px;
+    }
+
+    .btn-restore {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      color: #052216;
+      font-weight: bold;
+      padding: 2px 12px;
+      font-size: 1rem;
+      border-radius: 9px;
+    }
+
     /* کلاس کارڈ */
     .class-card {
       background: rgba(255, 255, 255, 0.09);
@@ -539,6 +557,12 @@
       gap: 12px;
     }
 
+    .student-row.is-former {
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid rgba(255, 77, 77, 0.55);
+      border-right: 5px solid #ff3b3b;
+    }
+
     .student-info-col {
       display: flex;
       flex-direction: column;
@@ -552,6 +576,10 @@
       font-weight: bold;
       line-height: 1.65;
       color: #fff;
+    }
+
+    .student-row.is-former .student-name {
+      color: #ff4d4d;
     }
 
     .student-btns-row {
@@ -871,9 +899,15 @@
         border: 1px solid #ccc !important;
         border-right: 3px solid #000 !important;
       }
+      .student-row.is-former {
+        border-right: 3px solid #cc0000 !important;
+      }
       .student-name,
       .student-score-bare {
         color: #000000 !important;
+      }
+      .student-row.is-former .student-name {
+        color: #cc0000 !important;
       }
     }
   </style>
@@ -1100,7 +1134,8 @@
         students: (mon.students || []).map((st, si) => ({
           id: `s_${stamp}_${ci}_${mi}_${si}_${Math.floor(Math.random() * 1000)}`,
           name: st.name,
-          points: 0
+          points: 0,
+          isFormer: Boolean(st.isFormer)
         }))
       }))
     }));
@@ -1608,7 +1643,8 @@
         targetMon.students.push({
           id: 's_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
           name,
-          points: 0
+          points: 0,
+          isFormer: false
         });
         render();
         saveData(true);
@@ -1621,7 +1657,7 @@
     const cls = getActiveClasses().find(c => c.id === classId);
     const mon = cls?.monitors.find(m => m.id === monitorId);
     const st = mon?.students.find(s => s.id === studentId);
-    if (!st) return;
+    if (!st || st.isFormer) return;
     openModal({
       title: 'بچے کا نام بدلیں',
       defaultValue: st.name,
@@ -1631,6 +1667,17 @@
         saveData(true);
       }
     });
+  }
+
+  function toggleFormerStudent(classId, monitorId, studentId) {
+    if (!isAdmin()) return;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    const st = mon?.students.find(s => s.id === studentId);
+    if (!st) return;
+    st.isFormer = !st.isFormer;
+    render();
+    saveData(true);
   }
 
   function deleteStudent(classId, monitorId, studentId) {
@@ -1656,7 +1703,7 @@
     const cls = getActiveClasses().find(c => c.id === classId);
     const mon = cls?.monitors.find(m => m.id === monitorId);
     const st = mon?.students.find(s => s.id === studentId);
-    if (!st) return;
+    if (!st || st.isFormer) return;
 
     kpTarget = { classId, monitorId, studentId, base: cleanNum(st.points || 0) };
     kpMode = 'add';
@@ -1742,7 +1789,7 @@
     const cls = getActiveClasses().find(c => c.id === kpTarget.classId);
     const mon = cls?.monitors.find(m => m.id === kpTarget.monitorId);
     const st = mon?.students.find(s => s.id === kpTarget.studentId);
-    if (!st) return;
+    if (!st || st.isFormer) return;
 
     const entered = getKpSum();
     st.points = kpMode === 'add'
@@ -1861,24 +1908,34 @@
         ? `<div class="empty-text">${admin ? 'اس کلاس میں ابھی کوئی نگران بچہ نہیں۔ اوپر "+ نگران بچہ" دبائیں۔' : 'ابھی کوئی اندراج موجود نہیں۔'}</div>`
         : rankedMonitors.map((mon, idx) => {
             const isWinner = idx === 0 && mon.totalPoints > 0;
+            const orderedStudents = [
+              ...(mon.students || []).filter(s => !s.isFormer),
+              ...(mon.students || []).filter(s => s.isFormer)
+            ];
 
-            const studentsHtml = mon.students.length === 0
+            const studentsHtml = orderedStudents.length === 0
               ? `<div class="empty-text" style="padding:4px; font-size:1.1rem;">${admin ? 'ابھی کوئی بچہ نہیں دیا گیا۔ "+ بچہ دیں" دبائیں۔' : 'کوئی بچہ درج نہیں۔'}</div>`
-              : mon.students.map(st => {
+              : orderedStudents.map(st => {
                   const pts = cleanNum(st.points || 0);
+                  const isFormer = Boolean(st.isFormer);
                   return `
-                    <div class="student-row">
+                    <div class="student-row ${isFormer ? 'is-former' : ''}">
                       <div class="student-info-col">
-                        <div class="student-name">${st.name}</div>
+                        <div class="student-name">${st.name}${isFormer ? ' (سابقہ)' : ''}</div>
                         ${admin ? `
                           <div class="student-btns-row">
-                            <button type="button" class="pts-btn" onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')">+ نمبر</button>
-                            <button type="button" class="btn btn-icon" onclick="renameStudent('${cls.id}', '${mon.id}', '${st.id}')">✏️</button>
-                            <button type="button" class="btn btn-del" onclick="deleteStudent('${cls.id}', '${mon.id}', '${st.id}')">🗑️</button>
+                            ${isFormer ? `
+                              <button type="button" class="btn btn-restore" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">♻️ ری سٹور</button>
+                            ` : `
+                              <button type="button" class="pts-btn" onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')">+ نمبر</button>
+                              <button type="button" class="btn btn-icon" onclick="renameStudent('${cls.id}', '${mon.id}', '${st.id}')">✏️ نام ایڈٹ</button>
+                              <button type="button" class="btn btn-former" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">سابقہ</button>
+                              <button type="button" class="btn btn-del" onclick="deleteStudent('${cls.id}', '${mon.id}', '${st.id}')">🗑️</button>
+                            `}
                           </div>
                         ` : ''}
                       </div>
-                      <div class="student-score-bare score-num ${admin ? 'editable' : ''}" ${admin ? `onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')"` : ''}>${pts}</div>
+                      <div class="student-score-bare score-num ${admin && !isFormer ? 'editable' : ''}" ${admin && !isFormer ? `onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')"` : ''}>${pts}</div>
                     </div>
                   `;
                 }).join('');
