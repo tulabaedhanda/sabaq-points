@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="مسجد سبق" />
-  <link id="appManifestLink" rel="manifest" />
+  <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D9%85%D8%B3%D8%AC%D8%AF%20%D8%B3%D8%A8%D9%82%20%D8%A7%D9%88%D8%B1%20%D9%85%D8%A7%DB%81%D8%A7%D9%86%DB%81%20%D9%86%D9%85%D8%A8%D8%B1%22%2C%22short_name%22%3A%22%D9%85%D8%B3%D8%AC%D8%AF%20%D8%B3%D8%A8%D9%82%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231b0638%22%2C%22theme_color%22%3A%22%231b0638%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ur%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20512%20512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%2796%27%2520fill%3D%27%25231b0638%27%2F%253E%253Crect%2520x%3D%2724%27%2520y%3D%2724%27%2520width%3D%27464%27%2520height%3D%27464%27%2520rx%3D%2776%27%2520fill%3D%27none%27%2520stroke%3D%27%2523ffd700%27%2520stroke-width%3D%2718%27%2F%253E%253Ctext%2520x%3D%27256%27%2520y%3D%27230%27%2520font-size%3D%27115%27%2520font-weight%3D%27bold%27%2520fill%3D%27%2523ffd700%27%2520text-anchor%3D%27middle%27%2520font-family%3D%27Tahoma%2CArial%2Csans-serif%27%253E%25D9%2585%25D8%25B3%25D8%25AC%25D8%25AF%253C%2Ftext%253E%253Ctext%2520x%3D%27256%27%2520y%3D%27365%27%2520font-size%3D%27110%27%2520font-weight%3D%27bold%27%2520fill%3D%27%2523ffffff%27%2520text-anchor%3D%27middle%27%2520font-family%3D%27Tahoma%2CArial%2Csans-serif%27%253E%25D8%25B3%25D8%25A8%25D9%2582%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <title>مسجد سبق اور ماہانہ نمبر</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -313,6 +313,12 @@
       border-radius: 14px;
       padding: 5px 10px;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-sync-online.has-pending {
+      background: linear-gradient(135deg, #ff512f 0%, #dd2476 100%);
+      border: 2px solid #ffd200;
+      box-shadow: 0 0 16px rgba(255, 210, 0, 0.65);
     }
 
     .btn-print {
@@ -797,6 +803,11 @@
       border-radius: 20px;
     }
 
+    .sync-badge.pending {
+      color: #ffd700;
+      border: 1px solid rgba(255, 215, 0, 0.55);
+    }
+
     /* ماڈل باکس */
     .modal-overlay {
       position: fixed;
@@ -964,13 +975,23 @@
     .kp-clr  { background: linear-gradient(135deg, #cb2d3e, #ef473a); font-family: 'JameelNoori', Tahoma, sans-serif; font-size: 1.2rem; }
     .kp-save { grid-column: span 2; background: linear-gradient(135deg, #11998e, #38ef7d); color: #052216; font-family: 'JameelNoori', Tahoma, sans-serif; font-size: 1.4rem; }
 
-    /* پرنٹ (A4 / PDF) کے لیے صاف اور واضح ڈیزائن */
+    /* پرنٹ (A4 / PDF) میں مکمل رنگین صفحات نکالنے کے لیے */
     @media print {
+      *,
+      html,
       body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
       }
+
+      body {
+        background: linear-gradient(135deg, #1b0638 0%, #430d73 45%, #9b145a 85%, #d93b20 100%) !important;
+        background-attachment: scroll !important;
+        color: #ffffff !important;
+        padding: 10px !important;
+      }
+
       .font-loader-overlay,
       .toast-banner,
       .mosque-switcher,
@@ -986,85 +1007,43 @@
       .keypad-overlay {
         display: none !important;
       }
-      .container { max-width: 100% !important; }
-      .banner-wrapper {
-        background: #ffffff !important;
-        border: 1.5px solid #000 !important;
-        box-shadow: none !important;
-        padding: 4px !important;
+
+      .container {
+        max-width: 100% !important;
       }
-      .month-hero-card {
-        background: #f3f4f6 !important;
-        border: 1.5px solid #000 !important;
-        box-shadow: none !important;
-      }
-      .month-big-title {
-        color: #000000 !important;
-        text-shadow: none !important;
-      }
-      .class-card {
-        background: #ffffff !important;
-        border: 1.5px solid #000 !important;
-        box-shadow: none !important;
+
+      .class-card,
+      .monitor-card,
+      .winner-item,
+      .student-row {
         break-inside: avoid;
       }
-      .class-header {
-        background: #e5e7eb !important;
-        color: #000000 !important;
-        border-bottom: 1.5px solid #000 !important;
-      }
-      .winner-box {
-        background: #f9fafb !important;
-        border: 1.5px solid #000 !important;
-        box-shadow: none !important;
-      }
-      .winner-item {
-        background: #ffffff !important;
-        border: 1px solid #444 !important;
-      }
-      .winner-name-side,
-      .winner-pos-stylish,
-      .winner-pts-bare,
+
       .sharp-gold-shine {
-        color: #000000 !important;
-        -webkit-text-fill-color: #000000 !important;
         background: none !important;
-        text-shadow: none !important;
+        -webkit-background-clip: initial !important;
+        background-clip: initial !important;
+        -webkit-text-fill-color: #ffd700 !important;
+        color: #ffd700 !important;
+        animation: none !important;
       }
-      .monitor-card {
-        background: #ffffff !important;
-        border: 1px solid #333 !important;
-        box-shadow: none !important;
+
+      .pos-1 {
+        background: none !important;
+        -webkit-text-fill-color: #ffd700 !important;
+        color: #ffd700 !important;
       }
-      .monitor-top {
-        background: #f3f4f6 !important;
-        color: #000000 !important;
-        border-bottom: 1px solid #888 !important;
+
+      .pos-2 {
+        background: none !important;
+        -webkit-text-fill-color: #e2e8f0 !important;
+        color: #e2e8f0 !important;
       }
-      .monitor-serial-num {
-        background: #000000 !important;
-        color: #ffffff !important;
-      }
-      .student-row {
-        background: #ffffff !important;
-        border: 1px solid #ccc !important;
-        border-right: 3px solid #000 !important;
-      }
-      .student-row.is-temporary {
-        border-right: 3px solid #d97706 !important;
-      }
-      .student-row.is-former {
-        border-right: 3px solid #cc0000 !important;
-      }
-      .student-name,
-      .student-score-bare {
-        color: #000000 !important;
-      }
-      .student-row.is-temporary .student-name {
-        color: #b45309 !important;
-      }
-      .student-row.is-former .student-name {
-        color: #cc0000 !important;
+
+      .pos-3 {
+        background: none !important;
+        -webkit-text-fill-color: #ffab40 !important;
+        color: #ffab40 !important;
       }
     }
   </style>
@@ -1128,6 +1107,21 @@
     <div class="modal-btns">
       <button type="button" class="btn btn-icon" onclick="closeLoginModal()">منسوخ</button>
       <button type="button" id="loginSubmitBtn" class="btn btn-gold" onclick="handleAdminLogin()">لاگ ان کریں</button>
+    </div>
+  </div>
+</div>
+
+<!-- ایپ انسٹال رہنمائی باکس -->
+<div class="modal-overlay" id="installModal" onclick="if(event.target===this) closeInstallModal()">
+  <div class="modal-box">
+    <div class="modal-title">📲 ایپ انسٹال کرنے کا طریقہ</div>
+    <div style="font-size:1.25rem; line-height:1.95; color:#ffffff; margin-bottom:14px;">
+      1. کروم براؤزر کے اوپر کونے میں تین نقطوں (<strong>⋮</strong>) کو دبائیں۔<br/>
+      2. فہرست میں <strong>"Add to Home screen"</strong> یا <strong>"Install app"</strong> پر کلک کریں۔<br/>
+      3. <strong>Install / Add</strong> دبا دیں، ایپ موبائل کی اسکرین پر آ جائے گی۔
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="btn btn-gold" onclick="closeInstallModal()">ٹھیک ہے</button>
     </div>
   </div>
 </div>
@@ -1263,6 +1257,10 @@
     renderFooter();
   });
 
+  function closeInstallModal() {
+    document.getElementById('installModal').classList.remove('show');
+  }
+
   async function installAppNow() {
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
@@ -1272,7 +1270,7 @@
       }
       renderFooter();
     } else {
-      alert('ایپ انسٹال کرنے کے لیے:\n\n1. کروم (Chrome) کے اوپر کونے میں تین نقطوں (⋮) پر کلک کریں۔\n2. "Add to Home screen" یا "Install app" پر کلک کر کے Install دبا دیں۔');
+      document.getElementById('installModal').classList.add('show');
     }
   }
 
@@ -1297,8 +1295,7 @@
   let currentUser = null;
   let syncStatusText = '';
   let isSavingCloud = false;
-  let pendingCloudSave = false;
-  let pendingShowSuccessToast = false;
+  let hasUnsavedChanges = false;
   let localMutationVersion = 0;
   let openStudentMenuId = null;
   let showHiddenByMonitor = {};
@@ -1451,7 +1448,6 @@
         changed = true;
         continue;
       }
-      // موجودہ مہینے کے علاوہ کوئی ایسا مہینہ جس میں 0 پوائنٹس ہوں (مثلاً غلطی سے بننے والے دسمبر)، اسے ہٹا دیں
       if (m.id !== curr.id && !monthHasAnyPoints(dataObj.monthlyRecords[m.id])) {
         delete dataObj.monthlyRecords[m.id];
         changed = true;
@@ -1462,7 +1458,6 @@
     }
     dataObj.months = cleanedMonths;
 
-    // اگر موجودہ مہینہ ابھی نہیں بنا (مثلاً نیا مہینہ شروع ہوا ہو) تو خود بخود بنائیں
     const alreadyExists = dataObj.months.some(m => m.id === curr.id);
     if (!alreadyExists) {
       const latestMonth = dataObj.months.length > 0
@@ -1557,6 +1552,26 @@
     }
   }
 
+  // صرف مقامی طور پر محفوظ کریں (آن لائن تب ہی جائے گا جب ایڈمن بٹن دبائے)
+  function saveLocalChange() {
+    localMutationVersion++;
+    hasUnsavedChanges = true;
+    syncStatusText = 'آن لائن بھیجنا باقی ہے';
+    saveLocalCache();
+    updateSyncButtonUI();
+    renderFooter();
+  }
+
+  function updateSyncButtonUI() {
+    const btn = document.getElementById('manualSyncBtn');
+    if (!btn) return;
+    if (hasUnsavedChanges) {
+      btn.classList.add('has-pending');
+    } else {
+      btn.classList.remove('has-pending');
+    }
+  }
+
   function hasAnyData(dataObj) {
     if (!dataObj || !dataObj.monthlyRecords) return false;
     return Object.values(dataObj.monthlyRecords).some(mRec => {
@@ -1568,7 +1583,7 @@
 
   async function fetchCloudData(isInitialLoad = false) {
     if (!sb) return;
-    if (!isInitialLoad && (isSavingCloud || pendingCloudSave || localMutationVersion > 0)) {
+    if (!isInitialLoad && (isSavingCloud || hasUnsavedChanges || localMutationVersion > 0)) {
       return;
     }
     const versionAtStart = localMutationVersion;
@@ -1579,7 +1594,7 @@
         .eq('id', ROW_ID)
         .single();
 
-      if (!isInitialLoad && (isSavingCloud || pendingCloudSave || localMutationVersion !== versionAtStart)) {
+      if (!isInitialLoad && (isSavingCloud || hasUnsavedChanges || localMutationVersion !== versionAtStart)) {
         return;
       }
 
@@ -1591,9 +1606,6 @@
         const localHas = hasAnyData(appData);
 
         if (!cloudHas && localHas) {
-          if (isAdmin()) {
-            await saveData(false);
-          }
           return;
         }
 
@@ -1607,7 +1619,7 @@
               ? appData.activeMonthId
               : curr.id);
 
-        if (!isInitialLoad && (isSavingCloud || pendingCloudSave || localMutationVersion !== versionAtStart)) {
+        if (!isInitialLoad && (isSavingCloud || hasUnsavedChanges || localMutationVersion !== versionAtStart)) {
           return;
         }
 
@@ -1617,34 +1629,23 @@
           months: cloudNormalized.months,
           monthlyRecords: cloudNormalized.monthlyRecords
         };
+        if (autoUpdated) {
+          hasUnsavedChanges = true;
+        }
         saveLocalCache();
         render();
-
-        if (autoUpdated && isAdmin()) {
-          await saveData(false);
-        }
       }
     } catch (err) {
       console.error('Cloud fetch error:', err);
     }
   }
 
-  async function saveData(showSuccessToast = true) {
-    localMutationVersion++;
+  async function pushDataOnline() {
     saveLocalCache();
     if (!sb || !isAdmin()) return;
-
-    if (showSuccessToast) {
-      pendingShowSuccessToast = true;
-    }
-
-    if (isSavingCloud) {
-      pendingCloudSave = true;
-      return;
-    }
+    if (isSavingCloud) return;
 
     isSavingCloud = true;
-    pendingCloudSave = false;
     syncStatusText = 'آن لائن بھیجا جا رہا ہے...';
     renderFooter();
 
@@ -1655,7 +1656,6 @@
         months: JSON.parse(JSON.stringify(appData.months)),
         monthlyRecords: JSON.parse(JSON.stringify(appData.monthlyRecords))
       };
-      const pushedVersion = localMutationVersion;
 
       const { error } = await sb
         .from(TABLE_NAME)
@@ -1669,14 +1669,11 @@
         syncStatusText = 'محفوظ کرنے میں خرابی!';
         showToast('❌ ڈیٹا محفوظ نہیں ہو سکا، دوبارہ کوشش کریں!', true);
       } else {
-        if (!pendingCloudSave && localMutationVersion === pushedVersion) {
-          localMutationVersion = 0;
-        }
-        syncStatusText = 'لائیو محفوظ ہو گیا ✓';
-        if (pendingShowSuccessToast && !pendingCloudSave) {
-          pendingShowSuccessToast = false;
-          showToast('✅ ڈیٹا آن لائن محفوظ ہو گیا ہے!');
-        }
+        hasUnsavedChanges = false;
+        localMutationVersion = 0;
+        syncStatusText = 'آن لائن محفوظ ✓';
+        updateSyncButtonUI();
+        showToast('✅ ڈیٹا آن لائن محفوظ ہو گیا ہے!');
       }
     } catch (err) {
       syncStatusText = 'انٹرنیٹ خرابی!';
@@ -1684,12 +1681,6 @@
     } finally {
       isSavingCloud = false;
       renderFooter();
-      if (pendingCloudSave) {
-        const shouldToast = pendingShowSuccessToast;
-        pendingShowSuccessToast = false;
-        pendingCloudSave = false;
-        await saveData(shouldToast);
-      }
     }
   }
 
@@ -1700,7 +1691,7 @@
       btn.textContent = '⏳ بھیجا جا رہا ہے...';
       btn.disabled = true;
     }
-    await saveData(true);
+    await pushDataOnline();
     if (btn) {
       btn.textContent = '☁️ ڈیٹا آن لائن بھیجیں';
       btn.disabled = false;
@@ -1845,7 +1836,7 @@
           monitors: []
         });
         render();
-        saveData(true);
+        saveLocalChange();
       }
     });
   }
@@ -1860,7 +1851,7 @@
       onSave: (name) => {
         cls.name = name;
         render();
-        saveData(true);
+        saveLocalChange();
       }
     });
   }
@@ -1871,7 +1862,7 @@
     appData.monthlyRecords[appData.activeMonthId][appData.activeMosqueId] =
       getActiveClasses().filter(c => c.id !== classId);
     render();
-    saveData(true);
+    saveLocalChange();
   }
 
   function openAddMonitor(classId) {
@@ -1890,7 +1881,7 @@
           students: []
         });
         render();
-        saveData(true);
+        saveLocalChange();
       }
     });
   }
@@ -1906,7 +1897,7 @@
       onSave: (name) => {
         mon.name = name;
         render();
-        saveData(true);
+        saveLocalChange();
       }
     });
   }
@@ -1918,7 +1909,7 @@
     if (!confirm('کیا آپ اس نگران بچے اور اس کے گروپ کو حذف کرنا چاہتے ہیں؟')) return;
     cls.monitors = cls.monitors.filter(m => m.id !== monitorId);
     render();
-    saveData(true);
+    saveLocalChange();
   }
 
   function openAddStudent(classId, monitorId) {
@@ -1942,7 +1933,7 @@
           isHidden: false
         });
         render();
-        saveData(true);
+        saveLocalChange();
       }
     });
   }
@@ -1960,7 +1951,7 @@
       onSave: (name) => {
         st.name = name;
         render();
-        saveData(true);
+        saveLocalChange();
       }
     });
   }
@@ -1974,7 +1965,7 @@
     if (!st || st.isFormer) return;
     st.isTemporary = !st.isTemporary;
     render();
-    saveData(true);
+    saveLocalChange();
   }
 
   function toggleFormerStudent(classId, monitorId, studentId) {
@@ -1986,7 +1977,7 @@
     if (!st) return;
     st.isFormer = !st.isFormer;
     render();
-    saveData(true);
+    saveLocalChange();
   }
 
   function toggleHideStudent(classId, monitorId, studentId) {
@@ -1998,7 +1989,7 @@
     if (!st) return;
     st.isHidden = !st.isHidden;
     render();
-    saveData(true);
+    saveLocalChange();
   }
 
   function moveStudent(classId, monitorId, studentId, direction) {
@@ -2023,7 +2014,7 @@
 
     mon.students = [...activeList, ...formerList, ...hiddenList];
     render();
-    saveData(true);
+    saveLocalChange();
   }
 
   // =========================================================
@@ -2133,7 +2124,7 @@
 
     closeKeypad();
     render();
-    saveData(true);
+    saveLocalChange();
   }
 
   function getMonitorTotal(monitor) {
@@ -2150,7 +2141,7 @@
 
     if (isAdmin()) {
       footer.innerHTML = `
-        ${syncStatusText ? `<span class="sync-badge">${syncStatusText}</span>` : ''}
+        ${syncStatusText ? `<span class="sync-badge ${hasUnsavedChanges ? 'pending' : ''}">${syncStatusText}</span>` : ''}
         ${installBtnHtml}
         <button type="button" class="admin-trigger-btn" onclick="handleAdminLogout()">🚪 لاگ آؤٹ</button>
       `;
@@ -2206,6 +2197,7 @@
 
     // 4. ایڈمن بٹن (بشمول پرنٹ بٹن) صرف لاگ ان حالت میں دکھائیں
     document.getElementById('adminTopBar').style.display = admin ? 'block' : 'none';
+    updateSyncButtonUI();
 
     // 5. کلاسز، پوزیشنز، نگران بچے اور ان کے بچے
     const classes = getActiveClasses();
