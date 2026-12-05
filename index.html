@@ -340,15 +340,6 @@
       border-radius: 9px;
     }
 
-    .btn-former {
-      background: rgba(239, 68, 68, 0.25);
-      border: 1px solid rgba(255, 90, 90, 0.65);
-      color: #ffb3b3;
-      padding: 2px 10px;
-      font-size: 1rem;
-      border-radius: 9px;
-    }
-
     .btn-restore {
       background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
       color: #052216;
@@ -557,6 +548,12 @@
       gap: 12px;
     }
 
+    .student-row.is-temporary {
+      background: rgba(255, 210, 0, 0.16);
+      border: 1px solid rgba(255, 210, 0, 0.55);
+      border-right: 5px solid #ffd200;
+    }
+
     .student-row.is-former {
       background: rgba(220, 38, 38, 0.22);
       border: 1px solid rgba(255, 77, 77, 0.55);
@@ -571,6 +568,14 @@
       flex: 1;
     }
 
+    .student-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
     .student-name {
       font-size: 1.52rem;
       font-weight: bold;
@@ -578,8 +583,85 @@
       color: #fff;
     }
 
+    .student-row.is-temporary .student-name {
+      color: #ffd700;
+    }
+
     .student-row.is-former .student-name {
       color: #ff4d4d;
+    }
+
+    .student-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .dots-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      border-radius: 8px;
+      padding: 0 9px;
+      font-family: Arial, sans-serif !important;
+      font-size: 1.25rem;
+      font-weight: bold;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .dots-btn:active {
+      transform: scale(0.94);
+    }
+
+    .student-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 148px;
+      background: linear-gradient(155deg, #240744, #480e63);
+      border: 1.5px solid #ffd200;
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 1.12rem;
+      line-height: 1.75;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dropdown-item:active {
+      transform: scale(0.97);
+    }
+
+    .dropdown-item.item-temp {
+      color: #ffd700;
+    }
+
+    .dropdown-item.item-former {
+      color: #ff8a80;
+    }
+
+    .dropdown-item.item-del {
+      background: rgba(239, 68, 68, 0.25);
+      color: #ffb3b3;
     }
 
     .student-btns-row {
@@ -828,6 +910,7 @@
       .mosque-switcher,
       .month-sub-row,
       #adminTopBar,
+      .student-menu-wrap,
       .student-btns-row,
       .btn,
       .admin-footer,
@@ -899,12 +982,18 @@
         border: 1px solid #ccc !important;
         border-right: 3px solid #000 !important;
       }
+      .student-row.is-temporary {
+        border-right: 3px solid #d97706 !important;
+      }
       .student-row.is-former {
         border-right: 3px solid #cc0000 !important;
       }
       .student-name,
       .student-score-bare {
         color: #000000 !important;
+      }
+      .student-row.is-temporary .student-name {
+        color: #b45309 !important;
       }
       .student-row.is-former .student-name {
         color: #cc0000 !important;
@@ -963,16 +1052,16 @@
 
 <!-- ایڈمن لاگ ان باکس -->
 <div class="modal-overlay" id="loginModal" onclick="if(event.target===this) closeLoginModal()">
-  <form class="modal-box" onsubmit="handleAdminLogin(event)">
+  <div class="modal-box">
     <div class="modal-title">🔐 ایڈمن لاگ ان</div>
-    <input type="email" id="loginEmail" class="modal-input auth-input" placeholder="Email address" value="tulabaedhanda@gmail.com" required />
-    <input type="password" id="loginPassword" class="modal-input auth-input" placeholder="Password" required />
+    <input type="email" id="loginEmail" class="modal-input auth-input" placeholder="Email address" value="tulabaedhanda@gmail.com" />
+    <input type="password" id="loginPassword" class="modal-input auth-input" placeholder="Password" />
     <div id="loginError" style="color:#ff8a80; font-size:1.1rem; margin-bottom:10px; display:none;"></div>
     <div class="modal-btns">
       <button type="button" class="btn btn-icon" onclick="closeLoginModal()">منسوخ</button>
-      <button type="submit" id="loginSubmitBtn" class="btn btn-gold">لاگ ان کریں</button>
+      <button type="button" id="loginSubmitBtn" class="btn btn-gold" onclick="handleAdminLogin()">لاگ ان کریں</button>
     </div>
-  </form>
+  </div>
 </div>
 
 <!-- نیچے گنتی والا کی بورڈ -->
@@ -1045,6 +1134,20 @@
   let pendingCloudSave = false;
   let pendingShowSuccessToast = false;
   let localMutationVersion = 0;
+  let openStudentMenuId = null;
+
+  document.addEventListener('click', () => {
+    if (openStudentMenuId !== null) {
+      openStudentMenuId = null;
+      render();
+    }
+  });
+
+  function toggleStudentMenu(e, studentId) {
+    e.stopPropagation();
+    openStudentMenuId = (openStudentMenuId === studentId) ? null : studentId;
+    render();
+  }
 
   function isAdmin() {
     if (!sb) return false;
@@ -1135,7 +1238,8 @@
           id: `s_${stamp}_${ci}_${mi}_${si}_${Math.floor(Math.random() * 1000)}`,
           name: st.name,
           points: 0,
-          isFormer: Boolean(st.isFormer)
+          isFormer: Boolean(st.isFormer),
+          isTemporary: Boolean(st.isTemporary)
         }))
       }))
     }));
@@ -1454,23 +1558,30 @@
   // 2. ایڈمن لاگ ان / لاگ آؤٹ
   // =========================================================
   function openLoginModal() {
+    const btn = document.getElementById('loginSubmitBtn');
+    btn.textContent = 'لاگ ان کریں';
+    btn.disabled = false;
     document.getElementById('loginError').style.display = 'none';
     document.getElementById('loginPassword').value = '';
     document.getElementById('loginModal').classList.add('show');
-    setTimeout(() => document.getElementById('loginPassword').focus(), 60);
   }
 
   function closeLoginModal() {
     document.getElementById('loginModal').classList.remove('show');
   }
 
-  async function handleAdminLogin(e) {
-    e.preventDefault();
+  async function handleAdminLogin() {
     if (!sb) return;
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const btn = document.getElementById('loginSubmitBtn');
     const errBox = document.getElementById('loginError');
+
+    if (!email || !password) {
+      errBox.textContent = 'ای میل اور پاس ورڈ درج کریں۔';
+      errBox.style.display = 'block';
+      return;
+    }
 
     if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
       errBox.textContent = 'صرف مجاز ایڈمن ای میل سے لاگ ان کی اجازت ہے۔';
@@ -1482,21 +1593,28 @@
     btn.disabled = true;
     errBox.style.display = 'none';
 
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
 
-    btn.textContent = 'لاگ ان کریں';
-    btn.disabled = false;
+      btn.textContent = 'لاگ ان کریں';
+      btn.disabled = false;
 
-    if (error) {
-      errBox.textContent = 'ای میل یا پاس ورڈ غلط ہے۔';
+      if (error) {
+        errBox.textContent = 'ای میل یا پاس ورڈ غلط ہے۔';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      currentUser = data.user;
+      closeLoginModal();
+      await fetchCloudData(false);
+      render();
+    } catch (err) {
+      btn.textContent = 'لاگ ان کریں';
+      btn.disabled = false;
+      errBox.textContent = 'لاگ ان میں خرابی پیش آئی، دوبارہ کوشش کریں۔';
       errBox.style.display = 'block';
-      return;
     }
-
-    currentUser = data.user;
-    closeLoginModal();
-    await fetchCloudData(false);
-    render();
   }
 
   async function handleAdminLogout() {
@@ -1644,7 +1762,8 @@
           id: 's_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
           name,
           points: 0,
-          isFormer: false
+          isFormer: false,
+          isTemporary: false
         });
         render();
         saveData(true);
@@ -1654,6 +1773,7 @@
 
   function renameStudent(classId, monitorId, studentId) {
     if (!isAdmin()) return;
+    openStudentMenuId = null;
     const cls = getActiveClasses().find(c => c.id === classId);
     const mon = cls?.monitors.find(m => m.id === monitorId);
     const st = mon?.students.find(s => s.id === studentId);
@@ -1669,8 +1789,21 @@
     });
   }
 
+  function toggleTemporaryStudent(classId, monitorId, studentId) {
+    if (!isAdmin()) return;
+    openStudentMenuId = null;
+    const cls = getActiveClasses().find(c => c.id === classId);
+    const mon = cls?.monitors.find(m => m.id === monitorId);
+    const st = mon?.students.find(s => s.id === studentId);
+    if (!st || st.isFormer) return;
+    st.isTemporary = !st.isTemporary;
+    render();
+    saveData(true);
+  }
+
   function toggleFormerStudent(classId, monitorId, studentId) {
     if (!isAdmin()) return;
+    openStudentMenuId = null;
     const cls = getActiveClasses().find(c => c.id === classId);
     const mon = cls?.monitors.find(m => m.id === monitorId);
     const st = mon?.students.find(s => s.id === studentId);
@@ -1682,6 +1815,7 @@
 
   function deleteStudent(classId, monitorId, studentId) {
     if (!isAdmin()) return;
+    openStudentMenuId = null;
     const cls = getActiveClasses().find(c => c.id === classId);
     const mon = cls?.monitors.find(m => m.id === monitorId);
     if (!mon) return;
@@ -1918,19 +2052,35 @@
               : orderedStudents.map(st => {
                   const pts = cleanNum(st.points || 0);
                   const isFormer = Boolean(st.isFormer);
+                  const isTemporary = !isFormer && Boolean(st.isTemporary);
+                  const isMenuOpen = admin && !isFormer && openStudentMenuId === st.id;
+                  const rowStateClass = isFormer ? 'is-former' : (isTemporary ? 'is-temporary' : '');
+
                   return `
-                    <div class="student-row ${isFormer ? 'is-former' : ''}">
+                    <div class="student-row ${rowStateClass}" ${isMenuOpen ? 'style="z-index: 50; position: relative;"' : ''}>
                       <div class="student-info-col">
-                        <div class="student-name">${st.name}${isFormer ? ' (سابقہ)' : ''}</div>
+                        <div class="student-name-row">
+                          <div class="student-name">${st.name}${isFormer ? ' (سابقہ)' : ''}</div>
+                          ${admin && !isFormer ? `
+                            <div class="student-menu-wrap" onclick="event.stopPropagation()">
+                              <button type="button" class="dots-btn" onclick="toggleStudentMenu(event, '${st.id}')">⋮</button>
+                              ${isMenuOpen ? `
+                                <div class="student-dropdown">
+                                  <button type="button" class="dropdown-item" onclick="renameStudent('${cls.id}', '${mon.id}', '${st.id}')">✏️ نام تبدیل</button>
+                                  <button type="button" class="dropdown-item item-temp" onclick="toggleTemporaryStudent('${cls.id}', '${mon.id}', '${st.id}')">🟡 ${isTemporary ? 'عارضی ختم کریں' : 'عارضی'}</button>
+                                  <button type="button" class="dropdown-item item-former" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">🔴 سابقہ</button>
+                                  <button type="button" class="dropdown-item item-del" onclick="deleteStudent('${cls.id}', '${mon.id}', '${st.id}')">🗑️ حذف کریں</button>
+                                </div>
+                              ` : ''}
+                            </div>
+                          ` : ''}
+                        </div>
                         ${admin ? `
                           <div class="student-btns-row">
                             ${isFormer ? `
                               <button type="button" class="btn btn-restore" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">♻️ ری سٹور</button>
                             ` : `
                               <button type="button" class="pts-btn" onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')">+ نمبر</button>
-                              <button type="button" class="btn btn-icon" onclick="renameStudent('${cls.id}', '${mon.id}', '${st.id}')">✏️ نام ایڈٹ</button>
-                              <button type="button" class="btn btn-former" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">سابقہ</button>
-                              <button type="button" class="btn btn-del" onclick="deleteStudent('${cls.id}', '${mon.id}', '${st.id}')">🗑️</button>
                             `}
                           </div>
                         ` : ''}
