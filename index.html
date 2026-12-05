@@ -3,13 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1b0638" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="مسجد سبق" />
-  <link id="appManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%D9%85%D8%B3%D8%AC%D8%AF%20%D8%B3%D8%A8%D9%82%20%D8%A7%D9%88%D8%B1%20%D9%85%D8%A7%DB%81%D8%A7%D9%86%DB%81%20%D9%86%D9%85%D8%A8%D8%B1%22%2C%22short_name%22%3A%22%D9%85%D8%B3%D8%AC%D8%AF%20%D8%B3%D8%A8%D9%82%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%231b0638%22%2C%22theme_color%22%3A%22%231b0638%22%2C%22dir%22%3A%22rtl%22%2C%22lang%22%3A%22ur%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20512%20512%27%253E%253Crect%2520width%3D%27512%27%2520height%3D%27512%27%2520rx%3D%2796%27%2520fill%3D%27%25231b0638%27%2F%253E%253Crect%2520x%3D%2724%27%2520y%3D%2724%27%2520width%3D%27464%27%2520height%3D%27464%27%2520rx%3D%2776%27%2520fill%3D%27none%27%2520stroke%3D%27%2523ffd700%27%2520stroke-width%3D%2718%27%2F%253E%253Ctext%2520x%3D%27256%27%2520y%3D%27230%27%2520font-size%3D%27115%27%2520font-weight%3D%27bold%27%2520fill%3D%27%2523ffd700%27%2520text-anchor%3D%27middle%27%2520font-family%3D%27Tahoma%2CArial%2Csans-serif%27%253E%25D9%2585%25D8%25B3%25D8%25AC%25D8%25AF%253C%2Ftext%253E%253Ctext%2520x%3D%27256%27%2520y%3D%27365%27%2520font-size%3D%27110%27%2520font-weight%3D%27bold%27%2520fill%3D%27%2523ffffff%27%2520text-anchor%3D%27middle%27%2520font-family%3D%27Tahoma%2CArial%2Csans-serif%27%253E%25D8%25B3%25D8%25A8%25D9%2582%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
-  <link id="appleTouchIconLink" rel="apple-touch-icon" />
   <title>مسجد سبق اور ماہانہ نمبر</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -85,36 +78,20 @@
       line-height: 1.05;
     }
 
-    .sharp-gold-shine {
+    .still-silver-score {
       font-family: 'Arial Black', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
       font-weight: 900 !important;
       direction: ltr;
       unicode-bidi: isolate;
       line-height: 1;
-      background-image: linear-gradient(
-        115deg,
-        #c87d00 0%,
-        #ffd700 24%,
-        #fff7b2 40%,
-        #ffffff 47%,
-        #ffd700 55%,
-        #b56900 74%,
-        #ffe45e 90%,
-        #c87d00 100%
-      );
-      background-size: 220% 100%;
+      background-image: linear-gradient(180deg, #ffffff 0%, #e2e8f0 52%, #94a3b8 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      color: #ffd700;
+      color: #e2e8f0;
       filter: none !important;
       text-shadow: none !important;
-      animation: crispGoldSweep 2.6s linear infinite;
-    }
-
-    @keyframes crispGoldSweep {
-      0% { background-position: 100% 50%; }
-      100% { background-position: -120% 50%; }
+      animation: none !important;
     }
 
     body {
@@ -362,29 +339,6 @@
       border-radius: 9px;
     }
 
-    .move-btn {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 1px 9px;
-      font-family: Arial, sans-serif !important;
-      font-size: 0.95rem;
-      font-weight: bold;
-      line-height: 1.5;
-      cursor: pointer;
-    }
-
-    .move-btn:active {
-      transform: scale(0.92);
-    }
-
-    .move-btn:disabled {
-      opacity: 0.3;
-      cursor: default;
-      transform: none;
-    }
-
     /* کلاس کارڈ */
     .class-card {
       background: rgba(255, 255, 255, 0.09);
@@ -466,25 +420,14 @@
       vertical-align: super;
     }
 
-    .pos-1 {
-      background: linear-gradient(180deg, #fffde7 0%, #ffd700 55%, #d48806 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .pos-2 {
-      background: linear-gradient(180deg, #ffffff 0%, #cfd8dc 55%, #90a4ae 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
+    .pos-1,
+    .pos-2,
     .pos-3 {
-      background: linear-gradient(180deg, #ffe0b2 0%, #ffab40 55%, #e65100 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
+      color: #e2e8f0;
     }
 
     .winner-name-side {
@@ -659,7 +602,7 @@
       position: absolute;
       top: calc(100% + 4px);
       right: 0;
-      min-width: 152px;
+      min-width: 158px;
       background: linear-gradient(155deg, #240744, #480e63);
       border: 1.5px solid #ffd200;
       border-radius: 12px;
@@ -690,6 +633,16 @@
 
     .dropdown-item:active {
       transform: scale(0.97);
+    }
+
+    .dropdown-item:disabled {
+      opacity: 0.35;
+      cursor: default;
+      transform: none;
+    }
+
+    .dropdown-item.item-move {
+      color: #7dd3fc;
     }
 
     .dropdown-item.item-temp {
@@ -777,22 +730,6 @@
       padding: 3px 16px;
       font-size: 1.08rem;
       cursor: pointer;
-    }
-
-    .install-app-btn {
-      background: linear-gradient(135deg, #ffd200 0%, #ff8c00 100%);
-      border: 1.5px solid #ffffff;
-      color: #1b0638;
-      font-weight: bold;
-      border-radius: 20px;
-      padding: 3px 16px;
-      font-size: 1.08rem;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .install-app-btn:active {
-      transform: scale(0.95);
     }
 
     .sync-badge {
@@ -915,7 +852,7 @@
       background: rgba(0, 0, 0, 0.55);
       border: 2px solid #00f2fe;
       border-radius: 14px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       margin-bottom: 9px;
     }
 
@@ -926,8 +863,13 @@
       font-size: 1.15rem;
     }
 
-    .kp-expr { font-size: 1.35rem; color: #38ef7d; }
-    .kp-total { font-size: 1.75rem; color: #ffd200; }
+    .kp-expr {
+      font-size: 2.35rem;
+      font-weight: 900;
+      color: #38ef7d;
+      line-height: 1.1;
+    }
+    .kp-total { font-size: 1.85rem; color: #ffd200; }
 
     .kp-modes {
       display: grid;
@@ -977,19 +919,26 @@
 
     /* پرنٹ (A4 / PDF) میں مکمل رنگین صفحات نکالنے کے لیے */
     @media print {
+      @page {
+        margin: 8mm;
+      }
+
       *,
       html,
       body {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
         color-adjust: exact !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
       }
 
+      html,
       body {
-        background: linear-gradient(135deg, #1b0638 0%, #430d73 45%, #9b145a 85%, #d93b20 100%) !important;
-        background-attachment: scroll !important;
+        background-color: #29094d !important;
+        background-image: none !important;
         color: #ffffff !important;
-        padding: 10px !important;
+        padding: 8px !important;
       }
 
       .font-loader-overlay,
@@ -1012,38 +961,130 @@
         max-width: 100% !important;
       }
 
-      .class-card,
-      .monitor-card,
-      .winner-item,
-      .student-row {
+      .banner-wrapper {
+        background-color: #3c1066 !important;
+        background-image: none !important;
+        border: 2px solid #ffd700 !important;
+        box-shadow: none !important;
+      }
+
+      .month-hero-card {
+        background-color: #1f073d !important;
+        background-image: none !important;
+        border: 2px solid #ffd700 !important;
+        box-shadow: none !important;
+      }
+
+      .month-big-title {
+        color: #ffd700 !important;
+      }
+
+      .class-card {
+        background-color: #360c5e !important;
+        background-image: none !important;
+        border: 1.5px solid #a855f7 !important;
+        box-shadow: none !important;
+      }
+
+      .class-header {
+        background-color: #7c1878 !important;
+        background-image: none !important;
+        color: #ffffff !important;
+      }
+
+      .winner-box {
+        background-color: #e67e00 !important;
+        background-image: none !important;
+        border: 2px solid #fff5b8 !important;
+        box-shadow: none !important;
+      }
+
+      .winner-item {
+        background-color: #140428 !important;
+        background-image: none !important;
+        border: 1.5px solid #ffd700 !important;
         break-inside: avoid;
       }
 
-      .sharp-gold-shine {
+      .winner-name-side {
+        color: #ffffff !important;
+      }
+
+      .still-silver-score,
+      .pos-1,
+      .pos-2,
+      .pos-3 {
         background: none !important;
+        background-image: none !important;
         -webkit-background-clip: initial !important;
         background-clip: initial !important;
-        -webkit-text-fill-color: #ffd700 !important;
-        color: #ffd700 !important;
-        animation: none !important;
-      }
-
-      .pos-1 {
-        background: none !important;
-        -webkit-text-fill-color: #ffd700 !important;
-        color: #ffd700 !important;
-      }
-
-      .pos-2 {
-        background: none !important;
         -webkit-text-fill-color: #e2e8f0 !important;
         color: #e2e8f0 !important;
       }
 
-      .pos-3 {
-        background: none !important;
-        -webkit-text-fill-color: #ffab40 !important;
-        color: #ffab40 !important;
+      .monitor-card {
+        background-color: #1e0a3c !important;
+        background-image: none !important;
+        border: 1.5px solid #a855f7 !important;
+        box-shadow: none !important;
+      }
+
+      .monitor-card.top-monitor {
+        border: 2.5px solid #ffd200 !important;
+      }
+
+      .monitor-top {
+        background-color: #1eb980 !important;
+        background-image: none !important;
+        color: #052417 !important;
+      }
+
+      .monitor-card.top-monitor .monitor-top {
+        background-color: #ffc107 !important;
+        background-image: none !important;
+        color: #240830 !important;
+      }
+
+      .monitor-serial-num {
+        background-color: #140529 !important;
+        color: #ffd200 !important;
+      }
+
+      .monitor-name,
+      .monitor-total-bare {
+        color: #052417 !important;
+      }
+
+      .student-row {
+        background-color: #3a1a66 !important;
+        background-image: none !important;
+        border-right: 5px solid #38ef7d !important;
+        break-inside: avoid;
+      }
+
+      .student-row.is-temporary {
+        background-color: #4a3810 !important;
+        border: 1px solid #ffd200 !important;
+        border-right: 5px solid #ffd200 !important;
+      }
+
+      .student-row.is-former {
+        background-color: #4d1424 !important;
+        border: 1px solid #ff4d4d !important;
+        border-right: 5px solid #ff3b3b !important;
+      }
+
+      .student-name,
+      .student-score-bare {
+        color: #ffffff !important;
+      }
+
+      .student-row.is-temporary .student-name {
+        color: #ffd700 !important;
+      }
+
+      .student-row.is-former .student-name {
+        color: #ff6b6b !important;
       }
     }
   </style>
@@ -1111,21 +1152,6 @@
   </div>
 </div>
 
-<!-- ایپ انسٹال رہنمائی باکس -->
-<div class="modal-overlay" id="installModal" onclick="if(event.target===this) closeInstallModal()">
-  <div class="modal-box">
-    <div class="modal-title">📲 ایپ انسٹال کرنے کا طریقہ</div>
-    <div style="font-size:1.25rem; line-height:1.95; color:#ffffff; margin-bottom:14px;">
-      1. کروم براؤزر کے اوپر کونے میں تین نقطوں (<strong>⋮</strong>) کو دبائیں۔<br/>
-      2. فہرست میں <strong>"Add to Home screen"</strong> یا <strong>"Install app"</strong> پر کلک کریں۔<br/>
-      3. <strong>Install / Add</strong> دبا دیں، ایپ موبائل کی اسکرین پر آ جائے گی۔
-    </div>
-    <div class="modal-btns">
-      <button type="button" class="btn btn-gold" onclick="closeInstallModal()">ٹھیک ہے</button>
-    </div>
-  </div>
-</div>
-
 <!-- نیچے گنتی والا کی بورڈ -->
 <div class="keypad-overlay" id="keypadOverlay" onclick="if(event.target===this) closeKeypad()">
   <div class="keypad-sheet">
@@ -1174,108 +1200,6 @@
 </div>
 
 <script>
-  // =========================================================
-  // ایپ انسٹال (PWA Standalone) سیٹ اپ
-  // =========================================================
-  let deferredInstallPrompt = null;
-
-  function isStandaloneApp() {
-    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  }
-
-  function setupInstallableApp() {
-    try {
-      const makeIcon = (size) => {
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-
-        const grad = ctx.createLinearGradient(0, 0, size, size);
-        grad.addColorStop(0, '#1b0638');
-        grad.addColorStop(0.55, '#6b1270');
-        grad.addColorStop(1, '#d93b20');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-
-        ctx.strokeStyle = '#ffd700';
-        ctx.lineWidth = Math.max(4, size * 0.04);
-        ctx.strokeRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88);
-
-        ctx.fillStyle = '#ffd700';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `bold ${Math.round(size * 0.25)}px Tahoma, Arial, sans-serif`;
-        ctx.fillText('مسجد', size / 2, size * 0.39);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = `bold ${Math.round(size * 0.23)}px Tahoma, Arial, sans-serif`;
-        ctx.fillText('سبق', size / 2, size * 0.67);
-
-        return canvas.toDataURL('image/png');
-      };
-
-      const icon192 = makeIcon(192);
-      const icon512 = makeIcon(512);
-
-      const appleLink = document.getElementById('appleTouchIconLink');
-      if (appleLink) appleLink.href = icon192;
-
-      const manifestObj = {
-        name: 'مسجد سبق اور ماہانہ نمبر',
-        short_name: 'مسجد سبق',
-        start_url: window.location.href,
-        scope: './',
-        display: 'standalone',
-        background_color: '#1b0638',
-        theme_color: '#1b0638',
-        dir: 'rtl',
-        lang: 'ur',
-        icons: [
-          { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-          { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-        ]
-      };
-
-      const manifestLink = document.getElementById('appManifestLink');
-      if (manifestLink) {
-        manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-      }
-    } catch (e) {
-      console.error('PWA setup error:', e);
-    }
-  }
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    renderFooter();
-  });
-
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    showToast('✅ ایپ موبائل پر انسٹال ہو گئی ہے!');
-    renderFooter();
-  });
-
-  function closeInstallModal() {
-    document.getElementById('installModal').classList.remove('show');
-  }
-
-  async function installAppNow() {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      if (choice && choice.outcome === 'accepted') {
-        deferredInstallPrompt = null;
-      }
-      renderFooter();
-    } else {
-      document.getElementById('installModal').classList.add('show');
-    }
-  }
-
-  setupInstallableApp();
-
   const SUPABASE_URL = 'https://fetygtmtqufoamyumjjy.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_wpRuG6Un5k4bDjLYEIjqng_yFUt79Q1';
   const ADMIN_EMAIL = 'tulabaedhanda@gmail.com';
@@ -2135,19 +2059,13 @@
 
   function renderFooter() {
     const footer = document.getElementById('adminFooter');
-    const installBtnHtml = !isStandaloneApp()
-      ? `<button type="button" class="install-app-btn" onclick="installAppNow()">📲 ایپ انسٹال کریں</button>`
-      : '';
-
     if (isAdmin()) {
       footer.innerHTML = `
         ${syncStatusText ? `<span class="sync-badge ${hasUnsavedChanges ? 'pending' : ''}">${syncStatusText}</span>` : ''}
-        ${installBtnHtml}
         <button type="button" class="admin-trigger-btn" onclick="handleAdminLogout()">🚪 لاگ آؤٹ</button>
       `;
     } else {
       footer.innerHTML = `
-        ${installBtnHtml}
         <button type="button" class="admin-trigger-btn" onclick="openLoginModal()">🔐 ایڈمن لاگ ان</button>
       `;
     }
@@ -2232,7 +2150,7 @@
                   <span class="winner-pos-stylish pos-${idx + 1}">${getStylishOrdinalHtml(idx)}</span>
                   <div class="winner-name-side">${mon.name}</div>
                 </div>
-                <div class="winner-pts-bare sharp-gold-shine">${mon.totalPoints}</div>
+                <div class="winner-pts-bare still-silver-score">${mon.totalPoints}</div>
               </div>
             `).join('')}
           </div>`;
@@ -2278,6 +2196,8 @@
                               <button type="button" class="dots-btn" onclick="toggleStudentMenu(event, '${st.id}')">⋮</button>
                               ${isMenuOpen ? `
                                 <div class="student-dropdown">
+                                  <button type="button" class="dropdown-item item-move" ${!canMoveUp ? 'disabled' : ''} onclick="moveStudent('${cls.id}', '${mon.id}', '${st.id}', -1)">▲ اوپر لے جائیں</button>
+                                  <button type="button" class="dropdown-item item-move" ${!canMoveDown ? 'disabled' : ''} onclick="moveStudent('${cls.id}', '${mon.id}', '${st.id}', 1)">▼ نیچے لے جائیں</button>
                                   <button type="button" class="dropdown-item" onclick="renameStudent('${cls.id}', '${mon.id}', '${st.id}')">✏️ نام تبدیل</button>
                                   <button type="button" class="dropdown-item item-temp" onclick="toggleTemporaryStudent('${cls.id}', '${mon.id}', '${st.id}')">🟡 ${isTemporary ? 'عارضی ختم کریں' : 'عارضی'}</button>
                                   <button type="button" class="dropdown-item item-former" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">🔴 سابقہ</button>
@@ -2295,8 +2215,6 @@
                               <button type="button" class="btn btn-restore" onclick="toggleFormerStudent('${cls.id}', '${mon.id}', '${st.id}')">♻️ ری سٹور</button>
                             ` : `
                               <button type="button" class="pts-btn" onclick="openKeypad('${cls.id}', '${mon.id}', '${st.id}')">+ نمبر</button>
-                              <button type="button" class="move-btn" title="اوپر لے جائیں" ${!canMoveUp ? 'disabled' : ''} onclick="moveStudent('${cls.id}', '${mon.id}', '${st.id}', -1)">▲</button>
-                              <button type="button" class="move-btn" title="نیچے لے جائیں" ${!canMoveDown ? 'disabled' : ''} onclick="moveStudent('${cls.id}', '${mon.id}', '${st.id}', 1)">▼</button>
                             `}
                           </div>
                         ` : ''}
@@ -2370,31 +2288,35 @@
     render();
 
     const fontLoadPromise = (document.fonts && document.fonts.load)
-      ? document.fonts.load("20px 'JameelNoori'").then(() => document.fonts.ready)
+      ? document.fonts.load("20px 'JameelNoori'").then(() => document.fonts.ready).catch(() => {})
       : Promise.resolve();
 
-    const maxWaitTimeout = new Promise(resolve => setTimeout(resolve, 5000));
+    const maxWaitTimeout = new Promise(resolve => setTimeout(resolve, 2500));
 
     const cloudInitPromise = (async () => {
       if (!sb) return;
-      const { data } = await sb.auth.getSession();
-      currentUser = data?.session?.user || null;
-      render();
-
-      sb.auth.onAuthStateChange((_event, session) => {
-        currentUser = session?.user || null;
+      try {
+        const { data } = await sb.auth.getSession();
+        currentUser = data?.session?.user || null;
         render();
-      });
 
-      await fetchCloudData(true);
+        sb.auth.onAuthStateChange((_event, session) => {
+          currentUser = session?.user || null;
+          render();
+        });
 
-      sb.channel('masjid-board-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, () => {
-          fetchCloudData(false);
-        })
-        .subscribe();
+        await fetchCloudData(true);
 
-      setInterval(() => fetchCloudData(false), 10000);
+        sb.channel('masjid-board-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: TABLE_NAME }, () => {
+            fetchCloudData(false);
+          })
+          .subscribe();
+
+        setInterval(() => fetchCloudData(false), 10000);
+      } catch (e) {
+        console.error('Init cloud error:', e);
+      }
     })();
 
     await Promise.race([
