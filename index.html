@@ -78,20 +78,36 @@
       line-height: 1.05;
     }
 
-    .still-silver-score {
+    .sharp-gold-shine {
       font-family: 'Arial Black', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
       font-weight: 900 !important;
       direction: ltr;
       unicode-bidi: isolate;
       line-height: 1;
-      background-image: linear-gradient(180deg, #ffffff 0%, #e2e8f0 52%, #94a3b8 100%);
+      background-image: linear-gradient(
+        115deg,
+        #c87d00 0%,
+        #ffd700 22%,
+        #fff7b2 38%,
+        #ffffff 46%,
+        #ffd700 54%,
+        #b56900 72%,
+        #ffe45e 88%,
+        #c87d00 100%
+      );
+      background-size: 230% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      color: #e2e8f0;
+      color: #ffd700;
       filter: none !important;
       text-shadow: none !important;
-      animation: none !important;
+      animation: crispGoldSweep 2.4s linear infinite;
+    }
+
+    @keyframes crispGoldSweep {
+      0% { background-position: 100% 50%; }
+      100% { background-position: -130% 50%; }
     }
 
     body {
@@ -198,51 +214,104 @@
       display: block;
     }
 
-    /* مہینے اور سال کی بڑی سرخی اور پچھلے مہینے دیکھنے کا سلیکٹر */
+    /* مہینے اور سال کا سٹائلش کارڈ اور پچھلے مہینے دیکھنے کا سلیکٹر */
     .month-hero-card {
-      background: linear-gradient(135deg, rgba(24, 6, 48, 0.88), rgba(66, 14, 102, 0.88));
-      border: 2px solid rgba(255, 215, 0, 0.65);
-      border-radius: 18px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b0536 0%, #3d0b69 50%, #631063 100%);
+      border: 2px solid #ffd700;
+      border-radius: 22px;
+      padding: 12px 16px 14px 16px;
+      margin-bottom: 13px;
       text-align: center;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .month-hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #fff7b2, #00f2fe, #fff7b2, transparent);
     }
 
     .month-big-title {
-      font-size: 2.4rem;
+      font-size: 2.45rem;
       font-weight: bold;
       line-height: 1.65;
       color: #ffd700;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
     }
 
     .month-sub-row {
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: 6px;
+      margin-top: 8px;
+    }
+
+    .month-select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 100%;
+      max-width: 270px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.22) 0%, rgba(0, 242, 254, 0.16) 100%);
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .month-select-wrap:active {
+      transform: scale(0.98);
     }
 
     .month-select {
+      appearance: none;
+      -webkit-appearance: none;
       width: 100%;
-      max-width: 260px;
-      min-height: 42px;
-      padding: 2px 12px;
-      font-size: 1.22rem;
+      min-height: 44px;
+      padding: 2px 18px 2px 40px;
+      font-size: 1.24rem;
       line-height: 1.8;
-      border-radius: 12px;
-      border: 1.5px solid #00f2fe;
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+      border-radius: 30px;
+      border: none;
+      background: transparent;
+      color: #fff8dc;
       font-weight: bold;
+      text-align: center;
+      text-align-last: center;
       outline: none;
       cursor: pointer;
     }
 
+    .month-select-arrow {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffd700, #ff9800);
+      color: #1b0638;
+      font-family: Arial, sans-serif !important;
+      font-size: 0.85rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
     .month-select option {
       background: #240842;
-      color: #fff;
+      color: #ffffff;
+      font-weight: bold;
     }
 
     /* بنیادی بٹن */
@@ -420,14 +489,55 @@
       vertical-align: super;
     }
 
-    .pos-1,
-    .pos-2,
-    .pos-3 {
-      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%);
+    .pos-1 {
+      background-image: linear-gradient(
+        115deg,
+        #d48806 0%,
+        #ffd700 28%,
+        #ffffff 46%,
+        #ffd700 64%,
+        #b56900 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #ffd700;
+      animation: crispGoldSweep 2.6s linear infinite;
+    }
+
+    .pos-2 {
+      background-image: linear-gradient(
+        115deg,
+        #90a4ae 0%,
+        #e2e8f0 28%,
+        #ffffff 46%,
+        #cfd8dc 64%,
+        #78909c 100%
+      );
+      background-size: 220% 100%;
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
       color: #e2e8f0;
+      animation: crispGoldSweep 2.8s linear infinite;
+    }
+
+    .pos-3 {
+      background-image: linear-gradient(
+        115deg,
+        #e65100 0%,
+        #ffab40 28%,
+        #fff3e0 46%,
+        #ff9100 64%,
+        #bf360c 100%
+      );
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: #ffab40;
+      animation: crispGoldSweep 3s linear infinite;
     }
 
     .winner-name-side {
@@ -975,6 +1085,10 @@
         box-shadow: none !important;
       }
 
+      .month-hero-card::before {
+        display: none !important;
+      }
+
       .month-big-title {
         color: #ffd700 !important;
       }
@@ -1010,16 +1124,35 @@
         color: #ffffff !important;
       }
 
-      .still-silver-score,
-      .pos-1,
-      .pos-2,
-      .pos-3 {
+      .sharp-gold-shine,
+      .pos-1 {
+        background: none !important;
+        background-image: none !important;
+        -webkit-background-clip: initial !important;
+        background-clip: initial !important;
+        -webkit-text-fill-color: #ffd700 !important;
+        color: #ffd700 !important;
+        animation: none !important;
+      }
+
+      .pos-2 {
         background: none !important;
         background-image: none !important;
         -webkit-background-clip: initial !important;
         background-clip: initial !important;
         -webkit-text-fill-color: #e2e8f0 !important;
         color: #e2e8f0 !important;
+        animation: none !important;
+      }
+
+      .pos-3 {
+        background: none !important;
+        background-image: none !important;
+        -webkit-background-clip: initial !important;
+        background-clip: initial !important;
+        -webkit-text-fill-color: #ffab40 !important;
+        color: #ffab40 !important;
+        animation: none !important;
       }
 
       .monitor-card {
@@ -2098,17 +2231,20 @@
       </button>
     `).join('');
 
-    // 3. اوپر مہینے اور سال کا بڑا عنوان + پچھلا مہینہ دیکھنے کا سلیکٹر (بغیر کسی + نیا مہینہ بٹن کے)
+    // 3. اوپر مہینے اور سال کا سٹائلش عنوان + پچھلا مہینہ دیکھنے کا سلیکٹر
     const monthHeroCard = document.getElementById('monthHeroCard');
     monthHeroCard.innerHTML = `
       <div class="month-big-title">${activeMonthObj ? activeMonthObj.name : ''}</div>
       ${appData.months.length > 1 ? `
         <div class="month-sub-row">
-          <select class="month-select" onchange="switchMonth(this.value)">
-            ${[...appData.months].reverse().map(m =>
-              `<option value="${m.id}" ${m.id === appData.activeMonthId ? 'selected' : ''}>📅 ${m.name}</option>`
-            ).join('')}
-          </select>
+          <div class="month-select-wrap">
+            <select class="month-select" onchange="switchMonth(this.value)">
+              ${[...appData.months].reverse().map(m =>
+                `<option value="${m.id}" ${m.id === appData.activeMonthId ? 'selected' : ''}>📅 ${m.name}</option>`
+              ).join('')}
+            </select>
+            <span class="month-select-arrow">▼</span>
+          </div>
         </div>
       ` : ''}
     `;
@@ -2150,7 +2286,7 @@
                   <span class="winner-pos-stylish pos-${idx + 1}">${getStylishOrdinalHtml(idx)}</span>
                   <div class="winner-name-side">${mon.name}</div>
                 </div>
-                <div class="winner-pts-bare still-silver-score">${mon.totalPoints}</div>
+                <div class="winner-pts-bare sharp-gold-shine">${mon.totalPoints}</div>
               </div>
             `).join('')}
           </div>`;
